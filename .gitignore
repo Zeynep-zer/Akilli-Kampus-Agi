@@ -4,3 +4,4 @@
 certs/
 __pycache__/
 *.pyc
+config/mosquitto/passwd
