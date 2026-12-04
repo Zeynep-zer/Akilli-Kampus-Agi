@@ -1,7 +1,7 @@
 # Akıllı Kampüs Ağı (Grup gXX)
 
 ## Ortak isimler
-- Grup no: gXX  (TODO: gerçek numarayı yazın)
+- Grup no: g03  
 - Ağlar: users, devices, backend
 - Alt ağlar: 10.77.10.0/24, 10.77.20.0/24, 10.77.30.0/24
 - Servisler: proxy, app1, app2, broker, sensor1, sensor2, collector, client1, client2
