@@ -1,0 +1,24 @@
+# Mosquitto notları
+
+## Sürüm
+eclipse-mosquitto:2.0.20 (sabit etiket, latest kullanılmadı)
+
+## ACL yöntemi
+Kullanılan yöntem: acl_file (config/mosquitto/acl)
+Neden: Kurallar sabit; düz metin dosyası Git'te tutulur ve temiz kurulumda aynı şekilde yeniden gelir.
+Bu sürüm destekliyor mu: acl_file, Mosquitto'nun mosquitto.conf man sayfasında "General Options" altında tanımlı (kaynak: mosquitto.org/man/mosquitto-conf-5.html). Güncel sayfa eklenti kullanımını öneriyor; biz yerleşik acl_file ile eclipse-mosquitto:2.0.20 üzerinde çalıştık. Çalıştığı Görev 5 testlerinde doğrulanacak.
+
+## Yetki mantığı (en az yetki)
+- Sensörler yalnız kendi konularına yazar, hiçbir şey okuyamaz.
+- Collector yalnız iki sensör konusunu okur, yazamaz. Böylece ele geçirilse bile sensör verisi sahte yazılamaz.
+
+## Kurallar
+- sensor1: sadece campus/g03/sensor1/temperature konusuna yazar
+- sensor2: sadece campus/g03/sensor2/temperature konusuna yazar
+- collector:  campus/g03/sensor1/temperature konusunu ve campus/g03/sensor2/temperature konusunu okur
+
+## Parola dosyası
+Yöntem: mosquitto_passwd; parolalar setup.sh ile rastgele üretilir.
+
+## TLS
+Port 8883; broker için ca.crt, server.crt, server.key gerekir. (Henüz aktif değil.)
