@@ -22,3 +22,5 @@ Yöntem: mosquitto_passwd; parolalar setup.sh ile rastgele üretilir.
 
 ## TLS
 Port 8883; broker için ca.crt, server.crt, server.key gerekir. (Henüz aktif değil.)
+## TLS sürümü
+tls_version ayarı verilmedi, Mosquitto'nun varsayılanı kullanıldı. Ödev sürüm belirtmiyor. RFC 9431 (MQTT için ACE profili) TLS 1.3'ü önerir, bu bir ödev kuralı değil tavsiyedir. Gerçekte müzakere edilen sürüm TLS açılınca paket yakalama ya da openssl s_client çıktısıyla belirlenecek. (TODO)

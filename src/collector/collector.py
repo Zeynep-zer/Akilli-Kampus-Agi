@@ -13,6 +13,8 @@ ca_cert = os.environ.get("MQTT_CA_CERT")
 username = os.environ.get("MQTT_USER", "collector")
 parola = os.environ.get("COLLECTOR_PASS")
 run_id = os.environ.get("RUN_ID", "manual")
+repeat = os.environ.get("REPEAT", "")
+profile = os.environ.get("PROFILE", "")
 csv_path = Path(os.environ.get("COLLECTOR_OUT", "results/raw/mqtt_log.csv"))
 
 if not parola:
@@ -21,6 +23,8 @@ if not parola:
 csv_path.parent.mkdir(parents=True, exist_ok=True)
 fieldnames = [
     "run_id",
+    "repeat",
+    "profile",
     "topic",
     "qos",
     "sensor_id",
@@ -54,6 +58,8 @@ def on_message(client, userdata, msg):
         data = json.loads(msg.payload.decode("utf-8"))
         row = {
             "run_id": run_id,
+            "repeat": repeat,
+            "profile": profile,
             "topic": msg.topic,
             "qos": msg.qos,
             "sensor_id": data.get("sensor_id", ""),
@@ -65,6 +71,8 @@ def on_message(client, userdata, msg):
     except json.JSONDecodeError:
         row = {
             "run_id": run_id,
+            "repeat": repeat,
+            "profile": profile,
             "topic": msg.topic,
             "qos": msg.qos,
             "sensor_id": "",

@@ -1,5 +1,5 @@
 #!/bin/bash
-
+set -e # herhangi bir hata olursa scripti durdurur.
 umask 077
 
 sensor1_pass=$(openssl rand -hex 16)
