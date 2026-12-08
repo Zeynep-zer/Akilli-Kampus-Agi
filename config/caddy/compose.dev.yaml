@@ -1,0 +1,46 @@
+# SADECE Kişi 2'nin geliştirme/deneme kurulumu. Asıl compose.yaml'ı Kişi 1 yazar.
+# Çalıştırma (repo kök klasöründen):
+#   docker compose -f config/caddy/compose.dev.yaml up -d --build
+name: kampus-dev
+
+services:
+  proxy:
+    image: caddy:2.8.4
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # yerel CA burada; silinmezse sertifika değişmez
+    networks:
+      users:
+        aliases: [portal.g03.test]   # asıl kurulumda DNS takma adını Kişi 1 ekler
+      backend: {}
+    depends_on: [app1, app2]
+
+  app1:
+    build: ../../src/web
+    environment:
+      INSTANCE_ID: app1
+    networks: [backend]
+
+  app2:
+    build: ../../src/web
+    environment:
+      INSTANCE_ID: app2
+    networks: [backend]
+
+  client1:
+    build: ./dev-client              # curl + python (kesinti scripti için)
+    volumes:
+      - ./certs:/certs:ro            # istemciye SADECE root.crt verilir (anahtar yok)
+    networks: [users]
+
+networks:
+  users:
+    ipam:
+      config: [{subnet: 10.77.10.0/24}]
+  backend:
+    internal: true
+    ipam:
+      config: [{subnet: 10.77.30.0/24}]
+
+volumes:
+  caddy_data:

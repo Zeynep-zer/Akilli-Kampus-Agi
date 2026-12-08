@@ -1,0 +1,37 @@
+# Akıllı Kampüs - Caddy (proxy)  — Kişi 2
+# Dış bağlantı: HTTPS (Caddy'nin yerel CA'sı, "tls internal").
+# İç bağlantı: proxy -> app1/app2 düz HTTP (backend ağı; şifreli DEĞİL).
+
+{
+	# Yerel CA kullan; ana makinenin güven deposuna kurmaya çalışma.
+	local_certs
+	skip_install_trust
+}
+
+portal.g03.test {
+	tls internal
+
+	reverse_proxy app1:8080 app2:8080 {
+		# --- Yük dağıtım politikası ---
+		# Sağlıklı arka uçlar arasında sırayla: app1, app2, app1, ...
+		lb_policy round_robin
+
+		# --- Aktif sağlık kontrolü ---
+		# Caddy her 2 sn'de bir her arka uca GET /health gönderir.
+		# 1 sn içinde 200 gelmezse o arka uç "sağlıksız" sayılır ve
+		# sağlık kontrolü tekrar başarılı olana kadar ona istek gönderilmez.
+		health_uri /health
+		health_interval 2s
+		health_timeout 1s
+		health_status 200
+
+		# Başarısız isteği diğer sunucuda YENİDEN DENEME YOK (lb_try_duration verilmedi, varsayılan 0).
+		# Böylece kesinti sırasında, sağlık kontrolü app1'i işaretleyene kadar
+		# app1'e düşen istekler başarısız olur ve bu ölçülebilir.
+		# Mekanizma "ikinci sunucuya yönlendirme" değil: sağlık kontrolü + yük dağıtımı.
+	}
+
+	log {
+		output stdout
+	}
+}
