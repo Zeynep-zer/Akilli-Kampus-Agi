@@ -5,12 +5,12 @@
 
 ## Roller ve Sorumluluklar
 
-| Kişi | Rol | Sorumlu Görevler | Ana Klasörler / Dosyalar |
+| Rol | Kişi | Rol | Sorumlu Görevler | Ana Klasörler / Dosyalar |
 | :--- | :--- | :--- | :--- |
-| Azra Taşhan | Altyapı ve ağ | Görev 1, 2, 3 | `compose.yaml`, `config/network/`, `evidence/` |
-| Ayşegül Karataş | Web, HTTPS, kesinti | Görev 4, 8 | `src/web/`, `config/caddy/` |
-| Zeynep Özer | MQTT / IoT | Görev 5 | `src/sensor/`, `src/collector/`, `config/mosquitto/` |
-| Şevval Küçükyılmaz | Ölçüm, analiz, rapor | Görev 6, 7, 9, 10 | `scripts/`, `results/`, `rapor/` |
+| Kişi 1 | Azra Taşhan | Altyapı ve ağ | Görev 1, 2, 3 | `compose.yaml`, `config/network/`, `evidence/` |
+| Kişi 2 | Ayşegül Karataş | Web, HTTPS, kesinti | Görev 4, 8 | `src/web/`, `config/caddy/` |
+| Kişi 3 | Zeynep Özer | MQTT / IoT | Görev 5 | `src/sensor/`, `src/collector/`, `config/mosquitto/` |
+| Kişi 4 | Şevval Küçükyılmaz | Ölçüm, analiz, rapor | Görev 6, 7, 9, 10 | `scripts/`, `results/`, `rapor/` |
 
 ## Katkı Kayıtları
 
