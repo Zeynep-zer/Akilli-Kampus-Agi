@@ -16,4 +16,7 @@
 
 | Tarih | Kişi | Yapılan İş / Dosya | Yapay Zekâ Desteği | Durum |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | Hafta 1: `contributions.md` başlatıldı ve 10 bölümlü rapor iskeleti (`rapor/rapor_taslak.md`) oluşturuldu | Taslak düzenleme için kullanıldı | Tamamlandı |
+| 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | `contributions.md` başlatıldı ve 10 bölümlü rapor iskeleti (`rapor/rapor_taslak.md`) oluşturuldu | Taslak düzenleme için kullanıldı | Tamamlandı |
+| 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | HTTP/MQTT hesap formülleri özeti yazıldı (`rapor/formuller.md`) | Formül açıklamalarının düzenlenmesinde kullanıldı | Tamamlandı |
+| 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | HTTP ölçüm scripti yazıldı, zaman damgalı CSV üretir (`scripts/http_olcum.py`) | Kodun ilk taslağı yapay zekâ ile yazıldı, işleyişi öğrenci tarafından incelendi | Tamamlandı |
+| 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | HTTP hesap scripti yazıldı, başarı oranı, medyan, p95 ve 3 tekrarın ortalama/min–maks özeti (`scripts/http_hesapla.py`) | Kodun ilk taslağı yapay zekâ ile yazıldı, işleyişi öğrenci tarafından incelendi | Tamamlandı |
