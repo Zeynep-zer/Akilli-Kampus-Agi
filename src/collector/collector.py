@@ -42,14 +42,21 @@ if not file_exists:
     writer.writeheader()
     csv_file.flush()
 
-topic_filter = "campus/g03/+/temperature"
+topics = [
+    ("campus/g03/sensor1/temperature", qos),
+    ("campus/g03/sensor2/temperature", qos),
+]
 
 
 def on_connect(client, userdata, flags, reason_code, properties):
     if reason_code == 0:
-        client.subscribe(topic_filter, qos=qos)
+        client.subscribe(topics)
     else:
-        print(f"Bağlantı başarısız, reason_code={reason_code}")
+        print(f"Bağlantı başarısız, reason_code={reason_code}", flush=True)
+
+
+def on_subscribe(client, userdata, mid, reason_code_list, properties):
+    print("ABONE_OLDU:", [str(rc) for rc in reason_code_list], flush=True)
 
 
 def on_message(client, userdata, msg):
@@ -95,14 +102,17 @@ client.username_pw_set(username, parola)
 
 if ca_cert:
     client.tls_set(ca_certs=ca_cert)
+    client.tls_insecure_set(False)  # Sunucu adı doğrulaması aktif
 
 client.on_connect = on_connect
 client.on_message = on_message
 
-client.connect(host, port)
+client.connect(host, port,clean_start=True)
 
 try:
     client.loop_forever()
 except KeyboardInterrupt:
+    pass
+finally:
     client.disconnect()
     csv_file.close()

@@ -2,6 +2,7 @@
 
 ## Sürüm
 eclipse-mosquitto:2.0.20 (sabit etiket, latest kullanılmadı)
+sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb
 
 ## ACL yöntemi
 Kullanılan yöntem: acl_file (config/mosquitto/acl)

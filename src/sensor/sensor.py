@@ -24,6 +24,7 @@ def on_connect(client, userdata, flags, reason_code, properties):
 
 client = mqtt.Client(
     callback_api_version=mqtt.CallbackAPIVersion.VERSION2,
+    client_id=sensor_id,   #oturum ayarları sabit kalsın 
     protocol=mqtt.MQTTv5,
 )
 client.username_pw_set(sensor_id, parola)
@@ -31,8 +32,9 @@ client.on_connect = on_connect
 
 if ca_cert:
     client.tls_set(ca_certs=ca_cert)
+    client.tls_insecure_set(False)  # Sunucu adı (hostname) doğrulaması aktif
 
-client.connect(host, port)
+client.connect(host, port,clean_start=True)
 client.loop_start()
 
 sayac = count(1)
