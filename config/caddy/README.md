@@ -11,38 +11,35 @@
 | Dosya | Açıklama |
 |---|---|
 | `Caddyfile` | Proxy yapılandırması (asıl kurulumda da bu kullanılacak) |
-| `compose.dev.yaml` | **Sadece geliştirme denemesi.** Asıl `compose.yaml`'ı Kişi 1 yazar |
-| `dev-client/Dockerfile` | Deneme kurulumundaki client1: curl + python |
 | `../../scripts/kesinti.py`, `kesinti_istemci.py` | Kesinti deneyi |
 | `certs/root.crt` | Çalıştırınca proxy'den kopyalanır; `.gitignore`'da, repoya girmez |
 
-## Deneme (repo kök klasöründen, PowerShell)
+## Çalıştırma ve testler (asıl kurulum, repo kök klasöründen)
 
-```
-docker compose -f config/caddy/compose.dev.yaml up -d --build
-docker compose -f config/caddy/compose.dev.yaml cp proxy:/data/caddy/pki/authorities/local/root.crt config/caddy/certs/root.crt
-```
+Sistemi başlat: `./scripts/up.sh` (Kişi 1; `root.crt`'yi istemcilere de kopyalar).
 
 Testler (hepsi **client1 konteynerinden**):
 
 ```
 # 1) CA vermeden -> hata vermeli (curl: (60) SSL certificate problem)
-docker compose -f config/caddy/compose.dev.yaml exec client1 curl --http1.1 https://portal.g03.test/
+docker compose exec client1 curl --http1.1 https://portal.g03.test/
 
 # 2) Sadece CA sertifikasıyla -> 200
-docker compose -f config/caddy/compose.dev.yaml exec client1 curl --http1.1 --cacert /certs/root.crt https://portal.g03.test/
+docker compose exec client1 curl --http1.1 --cacert /certs/root.crt https://portal.g03.test/
 
 # 3) /health -> 200
-docker compose -f config/caddy/compose.dev.yaml exec client1 curl --http1.1 --cacert /certs/root.crt https://portal.g03.test/health
+docker compose exec client1 curl --http1.1 --cacert /certs/root.crt https://portal.g03.test/health
 
-# 4) client -> app1 doğrudan -> zaman aşımı (client backend ağında değil)
-docker compose -f config/caddy/compose.dev.yaml exec client1 curl --max-time 3 http://10.77.30.2:8080/
+# 4) client -> app1 / app2 doğrudan (sabit IP) -> zaman aşımı (client backend ağında değil)
+docker compose exec client1 curl --max-time 3 http://10.77.30.21:8080/
+docker compose exec client1 curl --max-time 3 http://10.77.30.22:8080/
 ```
 
 2 numaralı komutu birkaç kez çalıştırınca `"instance"` sırayla `app1` / `app2` gelir.
 
-Kapatma: `docker compose -f config/caddy/compose.dev.yaml down` (CA'yı da silmek için `down -v`).
+Sabit adresler (`compose.yaml`, Kişi 1): proxy `10.77.10.10` (users) / `10.77.30.10` (backend), app1 `10.77.30.21`, app2 `10.77.30.22`.
 
+Durdurma: `./scripts/down.sh`.
 ## Yük dağıtımı ve sağlık kontrolü politikası
 
 | Ayar | Değer | Anlamı |
@@ -64,12 +61,12 @@ Kapatma: `docker compose -f config/caddy/compose.dev.yaml down` (CA'yı da silme
 Kurulum çalışırken, repo kök klasöründen:
 
 ```
-python scripts/kesinti.py --compose config/caddy/compose.dev.yaml --tekrar 1
+python3 scripts/kesinti.py --tekrar 1
 ```
 
 - Saniyede 1 istek, 1 sn timeout. İstekler **client1 konteynerinden** gider (`scripts/kesinti_istemci.py` konteynere kopyalanıp orada çalışır).
 - 30. sn `docker compose stop app1`, 60. sn `docker compose start app1`, 90. sn biter.
 - Kayıtlar `results/raw/kesinti/<deney_id>/` altına: `istekler.csv`, `olaylar.csv`, `proxy.log`, `app1.log`, `app2.log`, `ozet.json`.
 - Toparlanma süresi = app1 durdurma komutundan sonraki ilk 5 ardışık başarılı isteğin başlangıcına kadar geçen süre. Başarısız istek yoksa özet "Ölçüm çözünürlüğünde kesinti gözlenmedi." der.
-- Asıl deneyde (Hafta 4) 3 tekrar: `--tekrar 1`, `--tekrar 2`, `--tekrar 3`. Asıl compose ile çalıştırırken `--compose compose.yaml` verin.
-- İstemci konteynerinde `python3` olmalı (deneme kurulumunda `dev-client/Dockerfile` bunu sağlar).
+- Asıl deneyde (Hafta 4) 3 tekrar: `--tekrar 1`, `--tekrar 2`, `--tekrar 3`.
+- İstemci konteynerinde `python3` olmalı (`src/client/Dockerfile` bunu sağlar).

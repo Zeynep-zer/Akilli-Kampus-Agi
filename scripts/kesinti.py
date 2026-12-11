@@ -15,8 +15,8 @@ saatlerinin farkı sonucu etkilemez.
   proxy.log, app1.log, app2.log   deney süresince konteyner logları
   ozet.json      başarısız istek sayısı, toparlanma süresi vb.
 
-Kullanım (repo kök klasöründen, kurulum çalışırken):
-  python scripts/kesinti.py --compose config/caddy/compose.dev.yaml --tekrar 1
+Kullanım (repo kök klasöründen, ./scripts/up.sh ile kurulum çalışırken):
+  python3 scripts/kesinti.py --tekrar 1
 """
 import argparse
 import csv
