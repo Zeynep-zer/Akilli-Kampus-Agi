@@ -1,0 +1,52 @@
+// Akıllı Kampüs Ağı - Grup g03 - Topoloji (Kişi 1)
+// PNG/SVG üretmek için: dot -Tpng topoloji.dot -o topoloji.png
+graph topoloji {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=13, nodesep=0.35, ranksep=1.1, pad=0.3,
+         label="Akıllı Kampüs Ağı (g03) — tek Linux ana makinesi, Docker Compose", labelloc=t];
+  node  [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, fillcolor="#ffffff", color="#555555"];
+  edge  [color="#666666", fontname="DejaVu Sans"];
+
+  host [label="Ana makine (Ubuntu 22.04)\n127.0.0.1:8443 → proxy:443\n(yalnız isteğe bağlı tarayıcı gösterimi)",
+        shape=box3d, fillcolor="#eeeeee"];
+
+  subgraph cluster_users {
+    label="users  10.77.10.0/24\nağ geçidi 10.77.10.1"; style="rounded,filled"; fillcolor="#e8f1fb"; color="#4a7ab5";
+    client1 [label="client1\n10.77.10.21"];
+    client2 [label="client2\n10.77.10.22"];
+    proxy_u [label="proxy (Caddy)\n10.77.10.10\nportal.g03.test", fillcolor="#fff3d6"];
+  }
+
+  subgraph cluster_devices {
+    label="devices  10.77.20.0/24\nağ geçidi 10.77.20.1"; style="rounded,filled"; fillcolor="#eaf7ea"; color="#4a9a4a";
+    sensor1 [label="sensor1\n10.77.20.21"];
+    sensor2 [label="sensor2\n10.77.20.22"];
+    broker_d [label="broker (Mosquitto)\n10.77.20.10 :8883", fillcolor="#fff3d6"];
+  }
+
+  subgraph cluster_backend {
+    label="backend  10.77.30.0/24  (internal: true — dışarı çıkış yok)\nağ geçidi 10.77.30.1"; style="rounded,filled"; fillcolor="#f6ecf9"; color="#8a5aa5";
+    proxy_b  [label="proxy\n10.77.30.10", fillcolor="#fff3d6"];
+    broker_b [label="broker\n10.77.30.11", fillcolor="#fff3d6"];
+    app1 [label="app1\n10.77.30.21 :8080"];
+    app2 [label="app2\n10.77.30.22 :8080"];
+    collector [label="collector\n10.77.30.31"];
+  }
+
+  // Aynı konteynerin iki ağdaki arayüzü (yönlendirici değil, uygulama hizmeti)
+  proxy_u -- proxy_b   [style=bold, color="#c58a00", label=" aynı konteyner\n (eth0 / eth1)", fontsize=9];
+  broker_d -- broker_b [style=bold, color="#c58a00", label=" aynı konteyner", fontsize=9];
+
+  // İzinli trafik
+  client1 -- proxy_u [label="HTTPS 443", fontsize=9];
+  client2 -- proxy_u [label="HTTPS 443", fontsize=9];
+  proxy_b -- app1 [label="HTTP 8080", fontsize=9];
+  proxy_b -- app2 [label="HTTP 8080", fontsize=9];
+  sensor1 -- broker_d [label="MQTT/TLS 8883", fontsize=9];
+  sensor2 -- broker_d [label="MQTT/TLS 8883", fontsize=9];
+  collector -- broker_b [label="MQTT/TLS 8883", fontsize=9];
+  host -- proxy_u [style=dashed];
+
+  // Yasak doğrudan erişimler (testlerle gösterildi)
+  client1 -- app1 [style=dotted, color="#cc0000", fontcolor="#cc0000", label="✘ yasak", fontsize=9, constraint=false];
+  sensor1 -- app1 [style=dotted, color="#cc0000", fontcolor="#cc0000", label="✘ yasak", fontsize=9, constraint=false];
+}
