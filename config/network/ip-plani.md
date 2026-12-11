@@ -66,7 +66,10 @@ Ana makine yöneticisinin erişimi bu istemci politikalarının kapsamı dışı
    diğerine iletmezler. Proxy yalnız HTTPS isteğini sonlandırıp yeni bir HTTP isteği açar,
    broker yalnız MQTT mesajlarını dağıtır. Bu yüzden client'tan app'e "proxy üzerinden" doğrudan
    IP erişimi de yoktur.
-4. Testler hedefler **çalışırken** yapılmıştır: aynı anda proxy'den app1/app2'ye yapılan pozitif kontrol
+4. Kanıt (`evidence/gorev2/ip_addr_route.txt`): app1, app2 ve collector'ın yönlendirme tablosunda **yalnız**
+   `10.77.30.0/24` vardır, varsayılan rota yoktur (`internal: true`). proxy ve broker'ın varsayılan rotası
+   internal olmayan ağlarına (users / devices) gider; backend'e yalnız doğrudan bağlı arayüzleriyle erişirler.
+5. Testler hedefler **çalışırken** yapılmıştır: aynı anda proxy'den app1/app2'ye yapılan pozitif kontrol
    200 döner. Yani erişim, hedef kapalı olduğu için değil, ağ yalıtımı yüzünden başarısızdır.
 
 ## 5. Docker yerleşik DNS'i (Görev 3)
@@ -81,4 +84,6 @@ Ana makine yöneticisinin erişimi bu istemci politikalarının kapsamı dışı
     (burada `ipv4_address` ile sabit). Ağda DHCP mesajı yoktur.
   - **Bağımsız, yetkili bir DNS sunucusu değildir.** Bir alan adının (zone) sahibi değildir; yalnız aynı ağdaki
     servis adlarını ve takma adları bilir. Bilmediği adları ana makinenin DNS ayarlarına iletir.
-    Başka ağdaki servisleri çözmez: client1 `app1` adını çözemez, sensor1 `portal.g03.test` adını çözemez.
+    Başka ağdaki servisleri çözmez: client1 `app1` adını çözemez (Docker adı tanımadığı için sorguyu ana makinenin
+    çözümleyicisine iletir, o da `SERVFAIL` döner), sensor1 `portal.g03.test` adını çözemez.
+  - Kanıt: `evidence/gorev3/dns_testi.txt`, `evidence/gorev3/pcap_aciklama.md`.

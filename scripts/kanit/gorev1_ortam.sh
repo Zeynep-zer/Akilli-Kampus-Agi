@@ -18,11 +18,15 @@ mkdir -p "$OUT"
 } > "$OUT/surumler.txt"
 
 {
-  baslik "Kullanılan imajlar ve digest'leri"
-  echo "Not: compose.yaml sabit sürüm etiketi kullanır (latest yok). Digest'ler aşağıdadır."
-  for img in caddy:2.8.4 eclipse-mosquitto:2.0.20 python:3.12.7-slim python:3.12.7-alpine; do
+  baslik "compose.yaml içindeki hazır imajlar (sürüm etiketi + digest, latest yok)"
+  grep -E '^\s+image:' compose.yaml | sed 's/^ *//'
+  baslik "Derlenen imajların temel imajları (Dockerfile FROM satırları)"
+  grep -H '^FROM' src/*/Dockerfile
+  baslik "Yerel imaj deposundaki digest'ler (doğrulama)"
+  for img in caddy:2.8.4 eclipse-mosquitto:2.0.20; do
     printf '%-28s %s\n' "$img" "$(docker image inspect --format '{{index .RepoDigests 0}}' "$img" 2>/dev/null || echo 'yerelde yok')"
   done
+  echo "Not: python temel imajları BuildKit önbelleğinde tutulur; digest'leri derleme çıktısında görünür."
 } > "$OUT/imaj_surumleri.txt"
 
 {

@@ -40,7 +40,7 @@ services:
   # HTTPS sonlandırma + app1/app2 arasında yük dağıtımı (Kişi 2)
   # İki ağa bağlıdır ama IP yönlendiricisi DEĞİLDİR: sadece HTTP isteklerini iletir.
   proxy:
-    image: caddy:2.8.4
+    image: caddy:2.8.4@sha256:226d1f059b75399fe19182893c7184591c07b97afc8dfcf44eeb80c9a77a530f
     volumes:
       - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -83,7 +83,7 @@ services:
   # Ana makine kullanıcısının UID/GID'iyle çalışır: setup.sh'in 600 izinli
   # server.key / passwd dosyalarını okuyabilmesi için (up.sh ayarlar).
   broker:
-    image: eclipse-mosquitto:2.0.20
+    image: eclipse-mosquitto:2.0.20@sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     volumes:
       - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro

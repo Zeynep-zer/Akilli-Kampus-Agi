@@ -11,7 +11,9 @@ GERCEK=$(ip_of proxy users)
 {
   baslik "Test zamanı"; date -Is
   baslik "client1 hangi DNS sunucusunu kullanıyor?"
-  calistir docker compose exec -T client1 cat /etc/resolv.conf
+  # 'search' satırı ana makinenin (ör. VPN) arama alanını içerebilir; gizlilik için maskelenir.
+  calistir docker compose exec -T client1 cat /etc/resolv.conf \
+    | sed 's/^search .*/search [ana makinenin arama alanı adı gizlendi]/'
 
   baslik "dig portal.g03.test (client1, users ağı)"
   calistir docker compose exec -T client1 dig portal.g03.test

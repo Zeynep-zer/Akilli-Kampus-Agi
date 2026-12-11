@@ -18,9 +18,9 @@ COLLECTOR_PASS=$collector_pass
 EOF
 
 
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd)/config/mosquitto:/mosquitto/config" eclipse-mosquitto:2.0.20 mosquitto_passwd -c -b /mosquitto/config/passwd  sensor1 "$sensor1_pass" 
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd)/config/mosquitto:/mosquitto/config" eclipse-mosquitto:2.0.20 mosquitto_passwd -b /mosquitto/config/passwd  sensor2 "$sensor2_pass" 
-MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd)/config/mosquitto:/mosquitto/config" eclipse-mosquitto:2.0.20 mosquitto_passwd -b /mosquitto/config/passwd  collector "$collector_pass" 
+MSYS_NO_PATHCONV=1 docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/config/mosquitto:/mosquitto/config" eclipse-mosquitto:2.0.20 mosquitto_passwd -c -b /mosquitto/config/passwd  sensor1 "$sensor1_pass" 
+MSYS_NO_PATHCONV=1 docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/config/mosquitto:/mosquitto/config" eclipse-mosquitto:2.0.20 mosquitto_passwd -b /mosquitto/config/passwd  sensor2 "$sensor2_pass" 
+MSYS_NO_PATHCONV=1 docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)/config/mosquitto:/mosquitto/config" eclipse-mosquitto:2.0.20 mosquitto_passwd -b /mosquitto/config/passwd  collector "$collector_pass" 
 
 echo "Parolalar ve .env dosyası başarıyla üretildi."
 

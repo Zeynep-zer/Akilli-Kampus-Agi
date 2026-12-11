@@ -1,0 +1,12 @@
+
+========== Çalışan servisler (docker compose ps) ==========
+SERVICE     IMAGE                                                                                              STATUS          PORTS
+app1        akilli-kampus-app1                                                                                 Up 11 seconds   8080/tcp
+app2        akilli-kampus-app2                                                                                 Up 11 seconds   8080/tcp
+broker      eclipse-mosquitto:2.0.20@sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb   Up 11 seconds   1883/tcp
+client1     akilli-kampus-client1                                                                              Up 11 seconds   
+client2     akilli-kampus-client2                                                                              Up 11 seconds   
+collector   akilli-kampus-collector                                                                            Up 10 seconds   
+proxy       caddy:2.8.4@sha256:226d1f059b75399fe19182893c7184591c07b97afc8dfcf44eeb80c9a77a530f                Up 11 seconds   80/tcp, 2019/tcp, 443/udp, 127.0.0.1:8443->443/tcp
+sensor1     akilli-kampus-sensor1                                                                              Up 10 seconds   
+sensor2     akilli-kampus-sensor2                                                                              Up 10 seconds   
