@@ -1,0 +1,9 @@
+user sensor1
+topic write campus/g03/sensor1/temperature
+
+user sensor2
+topic write campus/g03/sensor2/temperature
+
+user collector
+topic read campus/g03/sensor1/temperature
+topic read campus/g03/sensor2/temperature

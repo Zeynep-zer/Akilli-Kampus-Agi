@@ -1,0 +1,241 @@
+[up] Parolalar ve MQTT sertifikaları üretiliyor (scripts/setup.sh)...
+Parolalar ve .env dosyası başarıyla üretildi.
+..+...+...+.+...+...+..+...............+.+.....+.+...+...............+..+....+.....+.......+..+.+......+...+..+....+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*.+......+..+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*.........+...+....+......+...+.........+...+........+.........+.+.....+.......+.....+....+..................+......+......+.........+............+..+.+..+...+.+.....+................+........+.......+.....+...+.+.........+..........................+..........+...+...........+......+....+......+...........+...+......+...+......+..........+.........+.....+..........+.....+......+....+.....+......+....+..+.........+.+.........+....................+......+.+...+............+..+.......+...+..+.........+.+........+.............+........+.+........+...+...............+...+.+.....+.+...+............+...+..+....+.........+............+..+......+......+.+........+.+......+...+......+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+....+.........+.....+...+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*...+..+.+...+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*.....+.......+........+...+.+........+.+.....+.......+........+....+...+..+......+.+...+..+......+...............+....+.........+............+..+..........+...+...+...............+..+.......+..+.+.....+...+.+.........+.....+....+..+...+.+.................+.......+.....+...+.........+.+..+.+......+.....+.............+.....+......+....+..+....+.....+.......+..+.......+...............+...+...+...+......+...+..+...+.......+.....+..........+...........+...+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+-----
+...........+.+......+......+..+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*........+...+........+....+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*..+...+...+.................+.+............+.....+...+.+.....+...+.......+.........+..............+................+.....+....+...+...+.........+......+......+.....+.+...+............+..+..........+.................+.............+...........+.+...........+..........+..+......+.+..............+.+...+.....+...+....+.........+.....+....+..+....+.........+..+....+...............+.....+.........+.+...........+.+.....+.......+..+.........+.+...+...............+..+......+.......+..+...+...+..........+........+.+.....+....+...............+......+........+..........+...........+.......+..............+.............+...+..+............+...+...............+...+....+...+..+...+......+............+.......+.....................+......+.........+.....+......+...+.......+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.......+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*..+.+..+...+.+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*..+.........+..........+...+..+......+............+............................+.....+.......+..+.+.....+....+.....+.+...........+....+............+.....+.......+..+....+.....+....+............+...+..+......+...+.+...+......+.....+......+...................+.........+..+.+..+...+...+....+...........+........................+.......+......+...+..+.......+............+.....+.+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+-----
+Certificate request self-signature ok
+subject=CN = broker
+[up] Servisler derleniyor ve başlatılıyor...
+ Image akilli-kampus-client1 Building 
+ Image akilli-kampus-client2 Building 
+ Image akilli-kampus-collector Building 
+ Image akilli-kampus-sensor2 Building 
+ Image akilli-kampus-app2 Building 
+ Image akilli-kampus-app1 Building 
+ Image akilli-kampus-sensor1 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 3.28kB done
+#1 DONE 0.0s
+
+#2 [client2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 510B done
+#2 DONE 0.0s
+
+#3 [app1 internal] load build definition from Dockerfile
+#3 transferring dockerfile: 376B done
+#3 DONE 0.0s
+
+#4 [collector internal] load build definition from Dockerfile
+#4 transferring dockerfile: 412B done
+#4 DONE 0.0s
+
+#5 [sensor2 internal] load build definition from Dockerfile
+#5 transferring dockerfile: 424B done
+#5 DONE 0.0s
+
+#6 [sensor1 internal] load metadata for docker.io/library/python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+#6 DONE 1.8s
+
+#7 [client1 internal] load metadata for docker.io/library/python:3.12.7-alpine@sha256:5049c050bdc68575a10bcb1885baa0689b6c15152d8a56a7e399fb49f783bf98
+#7 DONE 1.8s
+
+#8 [client1 internal] load .dockerignore
+#8 transferring context: 2B done
+#8 DONE 0.0s
+
+#9 [collector internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.0s
+
+#10 [sensor1 internal] load .dockerignore
+#10 transferring context: 2B done
+#10 DONE 0.0s
+
+#11 [client2 1/2] FROM docker.io/library/python:3.12.7-alpine@sha256:5049c050bdc68575a10bcb1885baa0689b6c15152d8a56a7e399fb49f783bf98
+#11 DONE 0.0s
+
+#12 [app2 internal] load .dockerignore
+#12 transferring context: 2B done
+#12 DONE 0.0s
+
+#13 [client1 2/2] RUN apk add --no-cache curl bind-tools iproute2 iputils
+#13 CACHED
+
+#14 [app2 1/5] FROM docker.io/library/python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+#14 DONE 0.0s
+
+#15 [collector internal] load build context
+#15 transferring context: 69B done
+#15 DONE 0.0s
+
+#16 [sensor2 internal] load build context
+#16 transferring context: 66B done
+#16 DONE 0.0s
+
+#17 [client2] exporting to image
+#17 exporting layers done
+#17 writing image sha256:16d71aa817ce19758bf565b33c69be8b78aaef3aec0268e6e693e000f62cd870 done
+#17 naming to docker.io/library/akilli-kampus-client2 0.0s done
+#17 DONE 0.0s
+
+#18 [app1 internal] load build context
+#18 transferring context: 28B done
+#18 DONE 0.0s
+
+#19 [client1] exporting to image
+#19 exporting layers done
+#19 writing image sha256:abd76bb5ea87d32239711ce0367eb22ca0188d9b21bbe59ade2bfcf04794ac76 done
+#19 naming to docker.io/library/akilli-kampus-client1 done
+#19 DONE 0.0s
+
+#20 [collector 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#20 CACHED
+
+#21 [collector 2/5] WORKDIR /app
+#21 CACHED
+
+#22 [collector 3/5] COPY requirements.txt .
+#22 CACHED
+
+#23 [collector 5/5] COPY collector.py .
+#23 CACHED
+
+#24 [collector] exporting to image
+#24 exporting layers done
+#24 writing image sha256:7dbdd94d6fb326e6b6adfc99e9514621ed0f4df8a5d28a17b5a7b03e3de0ff11 done
+#24 naming to docker.io/library/akilli-kampus-collector done
+#24 DONE 0.0s
+
+#25 [app1 3/4] COPY app.py .
+#25 CACHED
+
+#26 [app1 4/4] RUN useradd --no-create-home --uid 10001 web
+#26 CACHED
+
+#27 [sensor1 4/5] RUN pip install --no-cache-dir -r requirements.txt
+#27 CACHED
+
+#21 [sensor1 2/5] WORKDIR /app
+#21 CACHED
+
+#28 [sensor1 3/5] COPY requirements.txt .
+#28 CACHED
+
+#29 [sensor2 5/5] COPY sensor.py .
+#29 CACHED
+
+#30 [app2] exporting to image
+#30 exporting layers done
+#30 writing image sha256:1c087ff1927450326b6519f969e9094a944bc4dd80db841583599d97bf87adf1 done
+#30 naming to docker.io/library/akilli-kampus-app2 done
+#30 DONE 0.0s
+
+#31 [app1] exporting to image
+#31 exporting layers done
+#31 writing image sha256:e13b2988fbccd8642a7ac134da32e5874928bc50b7c0bc2c3c29ff5724b62f31 done
+#31 naming to docker.io/library/akilli-kampus-app1 0.0s done
+#31 DONE 0.0s
+
+#32 [sensor1] exporting to image
+#32 exporting layers done
+#32 writing image sha256:9e52443e7cb671bc610d71291d7e42121d02767f250322ab2ef555a141859a33 done
+#32 naming to docker.io/library/akilli-kampus-sensor1 0.0s done
+#32 DONE 0.0s
+
+#33 [sensor2] exporting to image
+#33 exporting layers done
+#33 writing image sha256:718c8723c057f9d3986b275258283d5b40e13b02e33a618425161cebc1510709 done
+#33 naming to docker.io/library/akilli-kampus-sensor2 done
+#33 DONE 0.1s
+
+#34 [client2] resolving provenance for metadata file
+#34 DONE 0.1s
+
+#35 [app1] resolving provenance for metadata file
+#35 DONE 0.0s
+
+#36 [collector] resolving provenance for metadata file
+#36 DONE 0.1s
+
+#37 [app2] resolving provenance for metadata file
+#37 DONE 0.0s
+
+#38 [client1] resolving provenance for metadata file
+#38 DONE 0.1s
+
+#39 [sensor2] resolving provenance for metadata file
+#39 DONE 0.0s
+
+#40 [sensor1] resolving provenance for metadata file
+#40 DONE 0.0s
+ Image akilli-kampus-app1 Built 
+ Image akilli-kampus-sensor1 Built 
+ Image akilli-kampus-client1 Built 
+ Image akilli-kampus-app2 Built 
+ Image akilli-kampus-client2 Built 
+ Image akilli-kampus-collector Built 
+ Image akilli-kampus-sensor2 Built 
+ Volume akilli-kampus_caddy_data Creating 
+ Network akilli-kampus_users Creating 
+ Network akilli-kampus_devices Creating 
+ Volume akilli-kampus_caddy_config Creating 
+ Network akilli-kampus_backend Creating 
+ Volume akilli-kampus_caddy_data Created 
+ Volume akilli-kampus_caddy_config Created 
+ Network akilli-kampus_devices Created 
+ Network akilli-kampus_backend Created 
+ Container akilli-kampus-app2-1 Creating 
+ Container akilli-kampus-broker-1 Creating 
+ Container akilli-kampus-app1-1 Creating 
+ Container akilli-kampus-app1-1 Created 
+ Container akilli-kampus-app2-1 Created 
+ Container akilli-kampus-broker-1 Created 
+ Container akilli-kampus-sensor2-1 Creating 
+ Container akilli-kampus-collector-1 Creating 
+ Container akilli-kampus-sensor1-1 Creating 
+ Network akilli-kampus_users Created 
+ Container akilli-kampus-client1-1 Creating 
+ Container akilli-kampus-proxy-1 Creating 
+ Container akilli-kampus-client2-1 Creating 
+ Container akilli-kampus-sensor1-1 Created 
+ Container akilli-kampus-sensor2-1 Created 
+ Container akilli-kampus-collector-1 Created 
+ Container akilli-kampus-client1-1 Created 
+ Container akilli-kampus-client2-1 Created 
+ Container akilli-kampus-proxy-1 Created 
+ Container akilli-kampus-app2-1 Starting 
+ Container akilli-kampus-client2-1 Starting 
+ Container akilli-kampus-app1-1 Starting 
+ Container akilli-kampus-client1-1 Starting 
+ Container akilli-kampus-broker-1 Starting 
+ Container akilli-kampus-app2-1 Started 
+ Container akilli-kampus-client2-1 Started 
+ Container akilli-kampus-app1-1 Started 
+ Container akilli-kampus-proxy-1 Starting 
+ Container akilli-kampus-proxy-1 Started 
+ Container akilli-kampus-client1-1 Started 
+ Container akilli-kampus-broker-1 Started 
+ Container akilli-kampus-sensor2-1 Starting 
+ Container akilli-kampus-sensor1-1 Starting 
+ Container akilli-kampus-collector-1 Starting 
+ Container akilli-kampus-sensor2-1 Started 
+ Container akilli-kampus-sensor1-1 Started 
+ Container akilli-kampus-collector-1 Started 
+[up] Caddy yerel CA'sı bekleniyor...
+ akilli-kampus-proxy-1 Copying akilli-kampus-proxy-1:/data/caddy/pki/authorities/local/root.crt to config/caddy/certs/root.crt
+ akilli-kampus-proxy-1 Copied akilli-kampus-proxy-1:/data/caddy/pki/authorities/local/root.crt to config/caddy/certs/root.crt
+[up] İstemcilere yalnız root.crt verildi: config/caddy/certs/root.crt -> /certs/root.crt
+NAME                        IMAGE                                                                                              COMMAND                  SERVICE     CREATED         STATUS                  PORTS
+akilli-kampus-app1-1        akilli-kampus-app1                                                                                 "python app.py"          app1        2 seconds ago   Up 1 second             8080/tcp
+akilli-kampus-app2-1        akilli-kampus-app2                                                                                 "python app.py"          app2        2 seconds ago   Up 1 second             8080/tcp
+akilli-kampus-broker-1      eclipse-mosquitto:2.0.20@sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb   "/docker-entrypoint.…"   broker      2 seconds ago   Up Less than a second   1883/tcp
+akilli-kampus-client1-1     akilli-kampus-client1                                                                              "sleep infinity"         client1     2 seconds ago   Up 1 second             
+akilli-kampus-client2-1     akilli-kampus-client2                                                                              "sleep infinity"         client2     2 seconds ago   Up 1 second             
+akilli-kampus-collector-1   akilli-kampus-collector                                                                            "python collector.py"    collector   2 seconds ago   Up Less than a second   
+akilli-kampus-proxy-1       caddy:2.8.4@sha256:226d1f059b75399fe19182893c7184591c07b97afc8dfcf44eeb80c9a77a530f                "caddy run --config …"   proxy       2 seconds ago   Up 1 second             80/tcp, 2019/tcp, 443/udp, 127.0.0.1:8443->443/tcp
+akilli-kampus-sensor1-1     akilli-kampus-sensor1                                                                              "python sensor.py"       sensor1     2 seconds ago   Up Less than a second   
+akilli-kampus-sensor2-1     akilli-kampus-sensor2                                                                              "python sensor.py"       sensor2     2 seconds ago   Up Less than a second   
+[up] Hazır. Hızlı test: docker compose exec client1 curl --http1.1 --cacert /certs/root.crt https://portal.g03.test/

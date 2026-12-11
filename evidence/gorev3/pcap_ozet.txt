@@ -1,0 +1,37 @@
+
+========== PCAP 1: evidence/gorev3/pcap1_dns_any.pcap  (any arayüzü, Docker DNS iç portu: 36365) ==========
+    1   0.000000    127.0.0.1 → 127.0.0.11   DNS 104 Standard query 0x410a A portal.g03.test OPT
+    2   0.000100   127.0.0.11 → 127.0.0.1    DNS 112 Standard query response 0x410a A portal.g03.test A 10.77.10.10
+    3   0.153459    127.0.0.1 → 127.0.0.11   DNS 94 Standard query 0x58bb A proxy OPT
+    4   0.153556   127.0.0.11 → 127.0.0.1    DNS 92 Standard query response 0x58bb A proxy A 10.77.10.10
+
+========== PCAP 2: evidence/gorev3/pcap2_arp_tcp_tls_eth0.pcap  (eth0) ==========
+    1   0.000000 e6:6b:6c:8e:4a:a7 → Broadcast    ARP 42 Who has 10.77.10.10? Tell 10.77.10.21
+    2   0.000027 ee:81:ef:76:32:1c → e6:6b:6c:8e:4a:a7 ARP 42 10.77.10.10 is at ee:81:ef:76:32:1c
+    3   0.000028  10.77.10.21 → 10.77.10.10  TCP 74 40280 → 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM=1 TSval=909855724 TSecr=0 WS=128
+    4   0.000046  10.77.10.10 → 10.77.10.21  TCP 74 443 → 40280 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM=1 TSval=2789003805 TSecr=909855724 WS=128
+    5   0.000052  10.77.10.21 → 10.77.10.10  TCP 66 40280 → 443 [ACK] Seq=1 Ack=1 Win=64256 Len=0 TSval=909855724 TSecr=2789003805
+    6   0.001421  10.77.10.21 → 10.77.10.10  TLSv1 583 Client Hello
+    7   0.001431  10.77.10.10 → 10.77.10.21  TCP 66 443 → 40280 [ACK] Seq=1 Ack=518 Win=64768 Len=0 TSval=2789003806 TSecr=909855725
+    8   0.001725  10.77.10.10 → 10.77.10.21  TLSv1.3 1500 Server Hello, Change Cipher Spec, Application Data, Application Data, Application Data, Application Data, Application Data
+    9   0.001731  10.77.10.21 → 10.77.10.10  TCP 66 40280 → 443 [ACK] Seq=518 Ack=1435 Win=67072 Len=0 TSval=909855726 TSecr=2789003807
+   10   0.002267  10.77.10.21 → 10.77.10.10  TLSv1.3 130 Change Cipher Spec, Application Data
+   11   0.002371  10.77.10.21 → 10.77.10.10  TLSv1.3 167 Application Data
+   12   0.002378  10.77.10.10 → 10.77.10.21  TCP 66 443 → 40280 [ACK] Seq=1435 Ack=683 Win=64640 Len=0 TSval=2789003807 TSecr=909855726
+   13   0.002769  10.77.10.10 → 10.77.10.21  TLSv1.3 386 Application Data
+   14   0.002867  10.77.10.21 → 10.77.10.10  TLSv1.3 90 Application Data
+   15   0.002894  10.77.10.10 → 10.77.10.21  TLSv1.3 90 Application Data
+   16   0.002904  10.77.10.10 → 10.77.10.21  TCP 66 443 → 40280 [FIN, ACK] Seq=1779 Ack=707 Win=64640 Len=0 TSval=2789003808 TSecr=909855727
+   17   0.002914  10.77.10.21 → 10.77.10.10  TCP 66 40280 → 443 [RST, ACK] Seq=707 Ack=1780 Win=69888 Len=0 TSval=909855727 TSecr=2789003808
+
+========== PCAP 2 - yalnız ARP, SYN/SYN-ACK ve TLS el sıkışma paketleri ==========
+    1   0.000000 e6:6b:6c:8e:4a:a7 → Broadcast    ARP 42 Who has 10.77.10.10? Tell 10.77.10.21
+    2   0.000027 ee:81:ef:76:32:1c → e6:6b:6c:8e:4a:a7 ARP 42 10.77.10.10 is at ee:81:ef:76:32:1c
+    3   0.000028  10.77.10.21 → 10.77.10.10  TCP 74 40280 → 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 SACK_PERM=1 TSval=909855724 TSecr=0 WS=128
+    4   0.000046  10.77.10.10 → 10.77.10.21  TCP 74 443 → 40280 [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460 SACK_PERM=1 TSval=2789003805 TSecr=909855724 WS=128
+    6   0.001421  10.77.10.21 → 10.77.10.10  TLSv1 583 Client Hello
+    8   0.001725  10.77.10.10 → 10.77.10.21  TLSv1.3 1500 Server Hello, Change Cipher Spec, Application Data, Application Data, Application Data, Application Data, Application Data
+
+========== IP / MAC eşleştirmesi ==========
+client1 users IP: 10.77.10.21   proxy users IP: 10.77.10.10
+10.77.10.10 dev eth0 lladdr ee:81:ef:76:32:1c REACHABLE

@@ -1,0 +1,183 @@
+# Akıllı Kampüs Ağı - Grup g03
+# Kişi 1 (Azra Taşhan): ağlar, servislerin ağ üyelikleri, sabit IP'ler.
+#
+# Başlatma : ./scripts/up.sh    (setup.sh + build + root.crt kopyalama)
+# Durdurma : ./scripts/down.sh
+# Temizlik : ./scripts/clean.sh (volume'lar dahil siler, ham sonuçlara dokunmaz)
+#
+# IP planı ve erişim matrisi: config/network/ip-plani.md
+# Not: İlk çalıştırmada imajların indirilmesi internet gerektirir.
+
+name: akilli-kampus
+
+# ---------------------------------------------------------------- AĞLAR ---
+# Her servis ağlarını açıkça yazar; Compose'un "default" ağı hiç oluşmaz.
+networks:
+  users:                         # istemciler + proxy
+    ipam:
+      config:
+        - subnet: 10.77.10.0/24
+          gateway: 10.77.10.1
+  devices:                       # sensörler + broker
+    ipam:
+      config:
+        - subnet: 10.77.20.0/24
+          gateway: 10.77.20.1
+  backend:                       # iç servisler; dış dünyaya çıkışı yok
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.77.30.0/24
+          gateway: 10.77.30.1
+
+volumes:
+  caddy_data:                    # Caddy yerel CA (özel anahtar burada kalır)
+  caddy_config:
+
+# ------------------------------------------------------------- SERVİSLER ---
+services:
+
+  # HTTPS sonlandırma + app1/app2 arasında yük dağıtımı (Kişi 2)
+  # İki ağa bağlıdır ama IP yönlendiricisi DEĞİLDİR: sadece HTTP isteklerini iletir.
+  proxy:
+    image: caddy:2.8.4@sha256:226d1f059b75399fe19182893c7184591c07b97afc8dfcf44eeb80c9a77a530f
+    volumes:
+      - ./config/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      users:
+        ipv4_address: 10.77.10.10
+        aliases:
+          - portal.g03.test      # Görev 3: users ağında DNS takma adı
+      backend:
+        ipv4_address: 10.77.30.10
+    ports:
+      # Sadece isteğe bağlı tarayıcı gösterimi için; yalnız 127.0.0.1'e açık.
+      - "127.0.0.1:8443:443"
+    depends_on:
+      - app1
+      - app2
+    restart: unless-stopped
+
+  # Aynı web uygulamasının iki örneği (Kişi 2). Ana makineye port açılmaz.
+  app1:
+    build: ./src/web
+    environment:
+      INSTANCE_ID: app1
+    networks:
+      backend:
+        ipv4_address: 10.77.30.21
+    restart: unless-stopped
+
+  app2:
+    build: ./src/web
+    environment:
+      INSTANCE_ID: app2
+    networks:
+      backend:
+        ipv4_address: 10.77.30.22
+    restart: unless-stopped
+
+  # MQTT broker (Kişi 3). devices + backend; yönlendirici DEĞİL. Port açılmaz.
+  # Ana makine kullanıcısının UID/GID'iyle çalışır: setup.sh'in 600 izinli
+  # server.key / passwd dosyalarını okuyabilmesi için (up.sh ayarlar).
+  broker:
+    image: eclipse-mosquitto:2.0.20@sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./config/mosquitto/acl:/mosquitto/config/acl:ro
+      - ./config/mosquitto/passwd:/mosquitto/config/passwd:ro
+      - ./config/mosquitto/certs/ca.crt:/mosquitto/config/certs/ca.crt:ro
+      - ./config/mosquitto/certs/server.crt:/mosquitto/config/certs/server.crt:ro
+      - ./config/mosquitto/certs/server.key:/mosquitto/config/certs/server.key:ro
+      # ca.key bilerek bağlanmaz: broker'ın CA özel anahtarına ihtiyacı yok.
+    networks:
+      devices:
+        ipv4_address: 10.77.20.10
+      backend:
+        ipv4_address: 10.77.30.11
+    restart: unless-stopped
+
+  # Sentetik ölçüm üreten sensörler (Kişi 3). Yalnız devices ağında.
+  # Her sensöre YALNIZ kendi parolası ve YALNIZ ca.crt verilir.
+  sensor1:
+    build: ./src/sensor
+    environment:
+      SENSOR_ID: sensor1
+      SENSOR1_PASS: ${SENSOR1_PASS:-}
+      MQTT_HOST: broker
+      MQTT_PORT: "8883"
+      MQTT_QOS: "0"
+      MQTT_CA_CERT: /certs/ca.crt
+    volumes:
+      - ./config/mosquitto/certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      devices:
+        ipv4_address: 10.77.20.21
+    depends_on:
+      - broker
+    restart: on-failure
+
+  sensor2:
+    build: ./src/sensor
+    environment:
+      SENSOR_ID: sensor2
+      SENSOR2_PASS: ${SENSOR2_PASS:-}
+      MQTT_HOST: broker
+      MQTT_PORT: "8883"
+      MQTT_QOS: "0"
+      MQTT_CA_CERT: /certs/ca.crt
+    volumes:
+      - ./config/mosquitto/certs/ca.crt:/certs/ca.crt:ro
+    networks:
+      devices:
+        ipv4_address: 10.77.20.22
+    depends_on:
+      - broker
+    restart: on-failure
+
+  # MQTT mesajlarını CSV'ye yazar (Kişi 3). Yalnız backend ağında;
+  # broker'a backend üzerinden bağlanır.
+  collector:
+    build: ./src/collector
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # CSV dosyaları kullanıcıya ait olsun
+    environment:
+      COLLECTOR_PASS: ${COLLECTOR_PASS:-}
+      MQTT_HOST: broker
+      MQTT_PORT: "8883"
+      MQTT_QOS: "1"
+      MQTT_CA_CERT: /certs/ca.crt
+      COLLECTOR_OUT: /data/mqtt/collector.csv
+    volumes:
+      - ./config/mosquitto/certs/ca.crt:/certs/ca.crt:ro
+      - ./results/raw/mqtt:/data/mqtt
+    networks:
+      backend:
+        ipv4_address: 10.77.30.31
+    depends_on:
+      - broker
+    restart: on-failure
+
+  # Test istemcileri: DNS, HTTP, TLS ve erişim testleri buradan yapılır.
+  # İstemciye yalnız Caddy'nin root.crt'si verilir (up.sh kopyalar), anahtar verilmez.
+  client1:
+    build: ./src/client
+    init: true
+    volumes:
+      - ./config/caddy/certs:/certs:ro
+      - ./scripts:/opt/scripts:ro
+    networks:
+      users:
+        ipv4_address: 10.77.10.21
+
+  client2:
+    build: ./src/client
+    init: true
+    volumes:
+      - ./config/caddy/certs:/certs:ro
+      - ./scripts:/opt/scripts:ro
+    networks:
+      users:
+        ipv4_address: 10.77.10.22

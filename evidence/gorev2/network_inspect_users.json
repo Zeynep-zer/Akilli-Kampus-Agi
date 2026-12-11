@@ -1,0 +1,68 @@
+[
+    {
+        "Name": "akilli-kampus_users",
+        "Id": "cc760a70546ca0feb637b58b6110c619477b41ce1f2b3b6584620c746b368d96",
+        "Created": "2026-12-11T17:21:02.581648536+03:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "10.77.10.0/24",
+                    "Gateway": "10.77.10.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+            "com.docker.compose.config-hash": "aa6ece1ceeb3e533a0956ede6154ded813edba951b4271513e1f22959551d3ed",
+            "com.docker.compose.network": "users",
+            "com.docker.compose.project": "akilli-kampus",
+            "com.docker.compose.version": "5.8.1"
+        },
+        "Containers": {
+            "72f6a87919e0758ba4705687d1fd8b00312afaeb0a27aa7b862130201bf406a2": {
+                "Name": "akilli-kampus-client2-1",
+                "EndpointID": "ce8ea26d3be88fb8577b13a26e107acd42b107f0d4ed72376e7bab4175bd0e82",
+                "MacAddress": "be:cf:9c:1a:92:73",
+                "IPv4Address": "10.77.10.22/24",
+                "IPv6Address": ""
+            },
+            "74caa91eeb03b06771ef85f619b78cd4d2f1e32019609ee766fc747b3c4ac29b": {
+                "Name": "akilli-kampus-proxy-1",
+                "EndpointID": "ffb50bc3911666652b62d208748a98d51d34ee559f21c514c79c78cbef0dcaab",
+                "MacAddress": "ee:81:ef:76:32:1c",
+                "IPv4Address": "10.77.10.10/24",
+                "IPv6Address": ""
+            },
+            "e1a49e379dba4b1d7754c9ae2912000274fb321cc09747988e7fcc21e0a94284": {
+                "Name": "akilli-kampus-client1-1",
+                "EndpointID": "2f130495b9fcf8febfe2afb9e1ed5fc8b1435ef2ac8df52c7e21ac1f85c1a23e",
+                "MacAddress": "e6:6b:6c:8e:4a:a7",
+                "IPv4Address": "10.77.10.21/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "10.77.10.0/24": {
+                        "IPsInUse": 6,
+                        "DynamicIPsAvailable": 250
+                    }
+                }
+            }
+        }
+    }
+]

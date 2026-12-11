@@ -1,0 +1,86 @@
+
+========== Test zamanı ==========
+2026-12-11T17:39:08+03:00
+
+========== Hedefler ayakta mı? ==========
+SERVICE   STATUS
+app1      Up 18 minutes
+app2      Up 18 minutes
+broker    Up 18 minutes
+app1=10.77.30.21  app2=10.77.30.22  port=8080  broker(devices)=10.77.20.10  broker(backend)=10.77.30.11
+
+========== POZİTİF TEST: proxy -> app1 doğrudan (backend ağı içinden) (beklenen: BAŞARILI) ==========
+$ docker compose exec -T proxy wget -qO- -T 3 http://10.77.30.21:8080/health
+{"status": "ok", "instance": "app1"}[çıkış kodu: 0]
+SONUÇ: ✔ GEÇTİ
+
+========== POZİTİF TEST: proxy -> app2 doğrudan (backend ağı içinden) (beklenen: BAŞARILI) ==========
+$ docker compose exec -T proxy wget -qO- -T 3 http://10.77.30.22:8080/health
+{"status": "ok", "instance": "app2"}[çıkış kodu: 0]
+SONUÇ: ✔ GEÇTİ
+
+========== POZİTİF TEST: client1 -> proxy HTTPS (izinli yol, yalnız CA ile doğrulama) (beklenen: BAŞARILI) ==========
+$ docker compose exec -T client1 curl -sS --http1.1 --cacert /certs/root.crt -o /dev/null -w HTTP %{http_code}  sürüm %{http_version}  sertifika_doğrulama=%{ssl_verify_result}\n https://portal.g03.test/
+HTTP 200  sürüm 1.1  sertifika_doğrulama=0
+[çıkış kodu: 0]
+SONUÇ: ✔ GEÇTİ
+
+========== POZİTİF TEST: sensor1 -> broker:8883 (izinli yol) (beklenen: BAŞARILI) ==========
+$ tcp_dene sensor1 10.77.20.10 8883
+BAĞLANDI: 10.77.20.10:8883
+[çıkış kodu: 0]
+SONUÇ: ✔ GEÇTİ
+
+========== NEGATİF TEST: client1 -> app1 IP:port (beklenen: bağlantı BAŞARISIZ) ==========
+$ docker compose exec -T client1 curl -sS --connect-timeout 3 --max-time 5 http://10.77.30.21:8080/health
+curl: (28) Connection timed out after 3002 milliseconds
+[çıkış kodu: 28]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: client1 -> app2 IP:port (beklenen: bağlantı BAŞARISIZ) ==========
+$ docker compose exec -T client1 curl -sS --connect-timeout 3 --max-time 5 http://10.77.30.22:8080/health
+curl: (28) Connection timed out after 3003 milliseconds
+[çıkış kodu: 28]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: client2 -> app1 IP:port (beklenen: bağlantı BAŞARISIZ) ==========
+$ docker compose exec -T client2 curl -sS --connect-timeout 3 --max-time 5 http://10.77.30.21:8080/health
+curl: (28) Connection timed out after 3002 milliseconds
+[çıkış kodu: 28]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: client1 -> app1 ad ile (users ağında 'app1' adı çözülmemeli) (beklenen: bağlantı BAŞARISIZ) ==========
+$ docker compose exec -T client1 curl -sS --connect-timeout 3 --max-time 5 http://app1:8080/health
+curl: (6) Could not resolve host: app1
+[çıkış kodu: 6]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: sensor1 -> app1 IP:port (beklenen: bağlantı BAŞARISIZ) ==========
+$ tcp_dene sensor1 10.77.30.21 8080
+BAĞLANAMADI: 10.77.30.21:8080 -> TimeoutError timed out
+[çıkış kodu: 1]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: sensor2 -> app2 IP:port (beklenen: bağlantı BAŞARISIZ) ==========
+$ tcp_dene sensor2 10.77.30.22 8080
+BAĞLANAMADI: 10.77.30.22:8080 -> TimeoutError timed out
+[çıkış kodu: 1]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: client1 -> broker (devices IP):8883 (beklenen: bağlantı BAŞARISIZ) ==========
+$ tcp_dene client1 10.77.20.10 8883
+BAĞLANAMADI: 10.77.20.10:8883 -> TimeoutError timed out
+[çıkış kodu: 1]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: client1 -> broker (backend IP):8883 (beklenen: bağlantı BAŞARISIZ) ==========
+$ tcp_dene client1 10.77.30.11 8883
+BAĞLANAMADI: 10.77.30.11:8883 -> TimeoutError timed out
+[çıkış kodu: 1]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== Testlerden sonra hedefler hâlâ ayakta mı? ==========
+SERVICE   STATUS
+app1      Up 18 minutes
+app2      Up 18 minutes
+broker    Up 18 minutes

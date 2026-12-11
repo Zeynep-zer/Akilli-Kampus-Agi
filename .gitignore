@@ -4,3 +4,8 @@
 certs/
 __pycache__/
 *.pyc
+config/mosquitto/passwd
+tmp-mqtt/
+
+# Sürekli çalışan collector çıktısı (deney koşuları ayrı dosyalara kaydedilir)
+results/raw/mqtt/collector.csv
