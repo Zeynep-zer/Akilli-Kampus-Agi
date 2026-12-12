@@ -1,7 +1,9 @@
 # Kişi 2 taslağı — HTTPS kısmı ve Bölüm 8 (Kesinti analizi)
 
-> Taslak. `⟨...⟩` ile işaretli yerler Linux ölçüm makinesindeki asıl deneyden sonra doldurulacak.
-> Kanıtlar: `evidence/gorev4/https_testleri.txt` (HTTPS), `results/raw/kesinti/<deney_id>/` (kesinti).
+> Sonuçlar 12 Aralık 2026'da Linux ölçüm makinesinde alınan verilerle dolduruldu. Kalan tek boşluk:
+> kesinti grafiğinin şekil numarası (8.6; Kişi 4 grafiği çizince).
+> Kanıtlar: `evidence/gorev4/https_testleri.txt` (HTTPS), `results/raw/kesinti/` (kesinti; geçerli
+> koşuların listesi `results/raw/kesinti/NOTLAR.md`'de).
 > Kişi 4 bu metni ana rapora (`rapor_taslak.md`) yerleştirir.
 
 ---
@@ -17,7 +19,8 @@ port açmaz. Örneğin kimliği `INSTANCE_ID` ortam değişkeninden gelir; `GET 
 
 **Sertifika.** Caddy kendi yerel sertifika otoritesini (`tls internal`) kullanır: bir kök (root)
 ve bir ara (intermediate) sertifika üretir, `portal.g03.test` için kısa ömürlü sunucu sertifikasını
-bu ara sertifikayla imzalar ve süresi dolmadan kendisi yeniler. İstemcilere **yalnız kök
+bu ara sertifikayla imzalar ve süresi dolmadan kendisi yeniler. Ölçümde kök sertifika
+("Caddy Local Authority - 2026 ECC Root") 10 yıl, sunucu sertifikası ise yalnız 12 saat geçerliydi. İstemcilere **yalnız kök
 sertifika** (`root.crt`) verilir; CA'nın özel anahtarı proxy'nin `caddy_data` volume'unda kalır
 ve hiçbir istemciye ya da repoya girmez (`config/caddy/certs/` `.gitignore`'dadır).
 
@@ -26,13 +29,19 @@ test edildi; `-k` kullanılmadı. Kanıtta (`evidence/gorev4/https_testleri.txt`
 
 | Test | Beklenen | Sonuç |
 |---|---|---|
-| CA vermeden HTTPS | Reddedilir (yerel CA tanınmaz) | ⟨✔ / curl hata kodu⟩ |
-| Ad yerine proxy IP'si ile HTTPS | Reddedilir (ad doğrulaması) | ⟨✔⟩ |
-| Yalnız `root.crt` ile HTTPS | 200, HTTP/1.1, doğrulama = 0 | ⟨✔⟩ |
-| `/health` proxy üzerinden | 200 | ⟨✔⟩ |
-| 10 ardışık istek | app1 ve app2 sırayla | ⟨app1: 5, app2: 5⟩ |
+| CA vermeden HTTPS | Reddedilir (yerel CA tanınmaz) | ✔ `curl: (60) unable to get local issuer certificate` |
+| Ad yerine proxy IP'si (`10.77.10.10`) ile HTTPS | Reddedilir | ✔ `curl: (35) tlsv1 alert internal error` |
+| Yalnız `root.crt` ile HTTPS | 200, HTTP/1.1, doğrulama = 0 | ✔ HTTP 200, HTTP/1.1, `ssl_verify_result=0` |
+| `/health` proxy üzerinden | 200 | ✔ HTTP 200, `{"status": "ok"}` |
+| 10 ardışık istek | app1 ve app2 sırayla | ✔ app1: 5, app2: 5 (app2, app1, app2, ...) |
 
-TLS sürümü ⟨TLSv1.3⟩, sunucu sertifikasının yayıncısı ⟨Caddy Local Authority - ECC Intermediate⟩.
+IP ile bağlanma denemesinde reddi istemci değil sunucu yapar: Caddy yalnız `portal.g03.test` adı
+için sertifika sunar; IP ile (SNI'da bu ad olmadan) gelen TLS bağlantısına sertifika sunmaz ve el
+sıkışmayı hata uyarısıyla keser. İstemcide (`client1`) `/certs` içinde yalnız `root.crt` vardır.
+
+Bağlantı TLSv1.3 (`TLS_AES_128_GCM_SHA256`) ile kuruldu; sunucu sertifikasının yayıncısı
+"Caddy Local Authority - ECC Intermediate", alternatif adı `DNS:portal.g03.test`. Caddy'nin aktif
+sağlık kontrolü logunda iki arka uç için de her 2 sn'de `"host is up"` görülür.
 
 **Sınırlılık.** Dış bağlantı (istemci → proxy) TLS ile korunur. Proxy → app1/app2 arası `backend`
 ağında **düz HTTP**'dir, yani iç trafik şifreli değildir. `backend` ağı `internal: true` olduğu ve
@@ -73,8 +82,11 @@ yalnız sağlıklı arka uçlar arasında dağıtır (yük dağıtımı). Başar
 - Her istek için kaydedilir: sıra no, planlanan ve gerçek başlangıç zamanı, süre, başarı,
   durum kodu, yanıt veren örnek (`app1`/`app2`), hata. Olayların komut ve tamamlanma zamanları,
   proxy/app1/app2 logları ayrıca saklanır.
-- Deney 3 kez tekrarlandı (`--tekrar 1, 2, 3`), aynı Linux makinesinde, başka ağır iş çalışmadan.
-  ⟨Makine: Ubuntu 20.04, Docker ⟨sürüm⟩, Compose ⟨sürüm⟩⟩
+- Deney 3 kez tekrarlandı (`--tekrar 1, 2, 3`), 12 Aralık 2026'da aynı Linux makinesinde,
+  başka ağır iş çalışmadan. Makine: Ubuntu 20.04 (dual boot), Caddy v2.8.4,
+  Docker 28.1.1, Docker Compose v2.35.1. Bir tekrar geçersiz sayılıp yeniden yapıldı (bkz. Bölüm 9).
+- Sağlık kontrolünün tepki süresi, proxy logundaki ilk başarısız ve sonraki ilk başarılı
+  `app1` sağlık kontrolü satırlarının, durdurma/başlatma komutlarının bitiş zamanına göre farkıyla ölçüldü.
 
 ### 8.4 Metrikler
 
@@ -95,21 +107,42 @@ bu nedenle yeniden başlatmada başarısız istek beklenmez.
 
 ### 8.6 Sonuçlar
 
-| Tekrar | Toplam istek | Başarısız | Başarısız istek zamanları (sn) | 30–60 sn yanıt veren | Toparlanma (sn) |
-|---|---|---|---|---|---|
-| 1 | ⟨90⟩ | ⟨⟩ | ⟨⟩ | ⟨app2⟩ | ⟨⟩ |
-| 2 | ⟨90⟩ | ⟨⟩ | ⟨⟩ | ⟨app2⟩ | ⟨⟩ |
-| 3 | ⟨90⟩ | ⟨⟩ | ⟨⟩ | ⟨app2⟩ | ⟨⟩ |
-| Ortalama (min–maks) | | ⟨⟩ | | | ⟨⟩ |
+| Tekrar | Toplam istek | Başarısız | Başarısız istek | 30–60 sn yanıt veren | Toparlanma (sn) | app1 sağlıksız işaretlendi | app1 yeniden sağlıklı |
+|---|---|---|---|---|---|---|---|
+| 1 | 90 | 1 | 31. sn, zaman aşımı | yalnız app2 | 1,977 | +1,41 sn | +0,41 sn |
+| 2 | 90 | 1 | 31. sn, zaman aşımı | yalnız app2 | 1,977 | +2,13 sn | +1,16 sn |
+| 3 | 90 | 1 | 31. sn, zaman aşımı | yalnız app2 | 1,978 | +1,49 sn | +0,51 sn |
+| **Ortalama (min–maks)** | 90 | **1 (1–1)** | | | **1,98 (1,977–1,978)** | **+1,68 (1,41–2,13) sn** | **+0,69 (0,41–1,16) sn** |
 
-Proxy logunda `app1` için ilk başarısız sağlık kontrolü, durdurmadan ⟨x⟩ sn sonra görüldü
-(`"HTTP request failed" ... app1:8080`); yeniden başlatmadan ⟨y⟩ sn sonra `"host is up"`.
+Son iki sütun: proxy logunda `app1` için ilk `"HTTP request failed"` satırının durdurma komutunun
+bitişine, sonraki ilk `"host is up"` satırının başlatma komutunun bitişine göre gecikmesi.
+
+Üç tekrarda da başarı oranı %98,9 (89/90). Yeniden başlatmada (60. sn ve sonrası) hiç başarısız
+istek olmadı; `app1` ilk kez 61. ya da 62. sn'deki istekte yeniden yanıt verdi.
 
 Saniyelik başarı durumu grafiği: Şekil ⟨n⟩ (Kişi 4, `results/figures/`).
 
 ### 8.7 Yorum ve sınırlılıklar
 
-- ⟨Sonuçların beklentiyle karşılaştırılması: başarısız istek oldu mu, kaç tane, neden.⟩
+- **Sonuç beklentiyle uyumlu.** Her tekrarda tam 1 istek başarısız oldu (beklenti 0–2). `app1`
+  30,3. sn'de durdu; 31. sn'deki istek round robin sırasıyla `app1`'e düştü. Sağlık kontrolü
+  `app1`'i henüz işaretlememişti (işaretleme durdurmadan 1,4–2,1 sn sonra), bu yüzden Caddy isteği
+  artık var olmayan `app1`'e iletmeye çalıştı ve istemci 1 sn sonra zaman aşımıyla vazgeçti.
+  Hata kodu değil zaman aşımı görülmesinin nedeni budur: Caddy durmuş konteynere bağlanmayı
+  beklerken istemcinin 1 sn'lik süresi doldu. Proxy logu bunu doğrular: bu istek üç tekrarda da
+  Caddy'de durum kodu 0 ve 1,002 sn süreyle kayıtlıdır (istemci bağlantıyı kapattığında Caddy
+  hâlâ yanıt bekliyordu).
+- 32. sn'den itibaren tüm istekleri `app2` yanıtladı; kesinti aralığında (30–60 sn) `app1`'den
+  hiç yanıt gelmedi. Böylece hizmet, tek sunucu durduğunda kullanıcıya en fazla bir isteklik
+  (≈1 sn) kesintiyle sürdü. Toparlanma süresi (≈1,98 sn) tanım gereği durdurma komutundan
+  32. sn'deki isteğe kadar geçen süredir ve ölçüm çözünürlüğüne (1 sn) bağlıdır.
+- Sağlık kontrolünün tepki süresi (+1,41 – +2,13 sn), `health_interval` (2 sn) ile tutarlıdır:
+  durdurma, iki yoklama arasında rastgele bir ana denk gelir. En kötü durumda bu süre ≈ 3 sn
+  (2 sn aralık + 1 sn zaman aşımı) olur ve o zaman 2 istek başarısız olabilir.
+- Başarısız istek sayısı round robin sırasına bağlıdır: üç tekrarda da istekler `app2` ile başladı,
+  bu yüzden durdurmadan sonraki ilk istek (31. sn) her seferinde `app1`'e denk geldi. Sıra öbür
+  türlü olsaydı bu istek `app2`'ye gider ve hiç başarısız istek görülmeyebilirdi. Yani "1 başarısız
+  istek" bu kurulum için tipik bir değerdir, kesin bir sabit değildir.
 - Tek istemci ve saniyede 1 istek: kısa kesintiler kaçabilir; daha sık istek ya da daha kısa
   `health_interval` daha ince çözünürlük verir, ama sağlık kontrolü yükünü artırır.
 - Yeniden deneme kapalı olduğu için ölçülen kesinti istemcinin gerçekten gördüğü kesintidir.
@@ -122,15 +155,32 @@ Saniyelik başarı durumu grafiği: Şekil ⟨n⟩ (Kişi 4, `results/figures/`)
 
 ## Bölüm 9 ve 10 için Kişi 2 notları
 
-**Bölüm 9 (hatalı deneme ve düzeltme) adayları:**
+**Bölüm 9 (hatalı deneme ve düzeltme) — ana örnek: kesilen deneme sonraki tekrarı bozdu.**
+- *Ne oldu:* Bir kesinti denemesi Ctrl+C ile durduruldu. Ctrl+C yalnız ana makinedeki
+  `kesinti.py`'yi durdurdu; `client1` içindeki istemci 90 sn dolana kadar istek göndermeye devam
+  etti. ~13 sn sonra başlatılan 2. tekrar boyunca iki istemci aynı anda çalıştı.
+- *Nasıl fark edildi:* Proxy logunda bu tekrarda `client1`'den 165 istek vardı (istemci 90
+  gönderdi; geçerli tekrarlarda proxy de 90 görüyor). Round robin iki istemci arasında paylaşıldığı
+  için bu tekrarın istekleri ilk 30 sn hep `app1`'e gitti.
+- *Düzeltme:* `kesinti.py` artık (1) başlamadan önce `client1`'de kalmış istemciyi arar ve durdurur,
+  (2) Ctrl+C'de konteynerdeki istemciyi de durdurur, `app1` durdurulmuş kaldıysa başlatır,
+  (3) sonda proxy'nin gördüğü istek sayısını istemcininkiyle karşılaştırır, farklıysa koşuyu
+  geçersiz ilan eder. Bozuk koşu silinmedi (`results/raw/kesinti/kesinti_20261212_214819_t2`,
+  ayrıntı `NOTLAR.md`); 2. tekrar düzeltilmiş betikle yeniden yapıldı (`..._221947_t2`).
+
+**Bölüm 9 — diğer notlar ve sınırlılıklar:**
+- Ölçüm makinesi dual boot olduğu için Linux açılışta saati 3 saat ileri gösterdi ve internetten
+  düzeltilince geri atladı. Kesinti sonuçlarını etkilemedi (süreler monoton saatle ölçülür; atlama
+  deneyden önceydi), ama zaman damgasına dayanan ölçümler (MQTT gecikmesi) için risk olduğundan
+  `timedatectl set-local-rtc 1` ile düzeltildi ve her ölçümden önce saat eşzamanlaması kontrol edildi.
 - Asıl `compose.yaml` gelmeden önce kesinti ve HTTPS denemeleri ayrı bir deneme kurulumunda yapıldı;
   orada app'lerin IP'si dinamikti (ör. `10.77.30.2`). Kişi 1 sabit IP'lere geçince (`10.77.30.21/22`)
-  test adresleri güncellendi, deneme kurulumu silindi.
-- ⟨Asıl deneyde başka bir sorun çıkarsa buraya.⟩
+  test adresleri güncellendi, deneme kurulumu silindi. Rapordaki tüm sonuçlar Linux ölçüm makinesindendir.
 
 **Bölüm 10 (katkılar, yapay zekâ):**
 - Kişi 2: web uygulaması (`src/web/`), Caddy HTTPS/yük dağıtımı/sağlık kontrolü (`config/caddy/`),
   kesinti betikleri (`scripts/kesinti.py`, `scripts/kesinti_istemci.py`), HTTPS kanıt betiği
-  (`scripts/kanit/gorev4_https.sh`), bu bölümler.
+  (`scripts/kanit/gorev4_https.sh`), HTTPS kanıtları ve kesinti deneyi (3 tekrar) Linux ölçüm
+  makinesinde, bu bölümler.
 - Yapay zekâ desteği: kod ve bu taslak Claude (Claude Code) yardımıyla yazıldı; yapılandırma
   seçimleri ve sonuçlar Kişi 2 tarafından denendi ve doğrulandı.
