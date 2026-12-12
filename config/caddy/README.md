@@ -69,4 +69,5 @@ python3 scripts/kesinti.py --tekrar 1
 - Kayıtlar `results/raw/kesinti/<deney_id>/` altına: `istekler.csv`, `olaylar.csv`, `proxy.log`, `app1.log`, `app2.log`, `ozet.json`.
 - Toparlanma süresi = app1 durdurma komutundan sonraki ilk 5 ardışık başarılı isteğin başlangıcına kadar geçen süre. Başarısız istek yoksa özet "Ölçüm çözünürlüğünde kesinti gözlenmedi." der.
 - Asıl deneyde (Hafta 4) 3 tekrar: `--tekrar 1`, `--tekrar 2`, `--tekrar 3`.
+- Ctrl+C ile kesmek güvenlidir: konteynerdeki istemci de durdurulur, `app1` durdurulmuş kaldıysa yeniden başlatılır, yarım deney kaydedilmez. Başlamadan önce eski bir istemci kalmışsa betik onu durdurur. Sonda proxy'nin gördüğü istek sayısı farklıysa özet "UYARI" verir: o tekrarı yeniden yapın. Koşu notları: `results/raw/kesinti/NOTLAR.md`.
 - İstemci konteynerinde `python3` olmalı (`src/client/Dockerfile` bunu sağlar).
