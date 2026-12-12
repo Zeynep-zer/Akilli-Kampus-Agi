@@ -21,6 +21,12 @@
 | 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | HTTP ölçüm scripti yazıldı, zaman damgalı CSV üretir (`scripts/http_olcum.py`) | Kodun ilk taslağı yapay zekâ ile yazıldı, işleyişi öğrenci tarafından incelendi | Tamamlandı |
 | 2026-12-08 | Kişi 4 - Şevval Küçükyılmaz | HTTP hesap scripti yazıldı, başarı oranı, medyan, p95 ve 3 tekrarın ortalama/min–maks özeti (`scripts/http_hesapla.py`) | Kodun ilk taslağı yapay zekâ ile yazıldı, işleyişi öğrenci tarafından incelendi | Tamamlandı |
 | 2026-12-11 | Kişi 1 - Azra Taşhan | Ubuntu 20.04 → 22.04 yükseltmesi, Docker Engine/Compose ve ağ araçlarının kurulumu; `compose.yaml` (3 ağ, sabit IP'ler, `backend` internal, port yayını yalnız proxy 127.0.0.1), `src/client/Dockerfile`, `scripts/up.sh` / `down.sh` / `clean.sh`, `scripts/kanit/` (Görev 1–3 kanıt betikleri), `config/network/` (topoloji, IP planı, erişim matrisi). Sensör ve collector Dockerfile taslakları entegrasyon için yazıldı, Kişi 3 onayına sunuldu. | `compose.yaml`, Dockerfile'lar, betikler ve belgelerin ilk taslağı yapay zekâ (Claude) ile hazırlandı; öğrenci tarafından incelendi, kendi makinesinde çalıştırılıp test edildi | Devam ediyor |
+| 2026-11-28 | Kişi 2 - Ayşegül Karataş | app1/app2 web uygulaması (`/` ve `/health`), Dockerfile ve README (`src/web/`) | Kod yazımında kullanıldı | Tamamlandı |
+| 2026-12-08 | Kişi 2 - Ayşegül Karataş | Caddy HTTPS (yerel CA), round robin yük dağıtımı, aktif sağlık kontrolü (`config/caddy/Caddyfile`); kesinti deney betikleri (`scripts/kesinti.py`, `scripts/kesinti_istemci.py`) | Yapılandırma ve betik yazımında kullanıldı | Tamamlandı |
+| 2026-12-11 | Kişi 2 - Ayşegül Karataş | Kişi 1'in sabit IP'li compose'u ile entegrasyon, test adresleri güncellendi, deneme kurulumu kaldırıldı | Entegrasyon kontrolünde kullanıldı | Tamamlandı |
+| 2026-12-12 | Kişi 2 - Ayşegül Karataş | HTTPS kanıt betiği (`scripts/kanit/gorev4_https.sh`) ve Linux'ta kanıt çıktısı (`evidence/gorev4/https_testleri.txt`, 5/5 test geçti) | Betik yazımında kullanıldı | Tamamlandı |
+| 2026-12-12 | Kişi 2 - Ayşegül Karataş | Kesinti deneyi 3 tekrar (`results/raw/kesinti/`); geçersiz bir tekrar tespit edildi, betik düzeltildi, tekrar yeniden yapıldı (`NOTLAR.md`) | Hata analizi ve betik düzeltmesinde kullanıldı | Tamamlandı |
+| 2026-12-12 | Kişi 2 - Ayşegül Karataş | Rapor Bölüm 8 (kesinti analizi) ve HTTPS kısmı taslağı (`rapor/kisi2_bolum8_https_taslak.md`) | Metin taslağında kullanıldı | Tamamlandı |
 
 ## Kişi 3 Zeynep — MQTT / IoT (Görev 5 ve Ortak Hazırlıklar)
 
