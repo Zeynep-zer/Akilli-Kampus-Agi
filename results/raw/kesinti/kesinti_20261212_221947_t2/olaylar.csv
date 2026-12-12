@@ -1,0 +1,3 @@
+olay,planlanan_s,komut_s,tamamlandi_s,zaman_utc,komut,donus_kodu
+app1_durdur,30,30.03,30.278,2026-12-12T19:20:17.812+00:00,stop app1,0
+app1_baslat,60,60.03,60.256,2026-12-12T19:20:47.790+00:00,start app1,0
