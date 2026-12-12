@@ -1,0 +1,9 @@
+
+========== Ana makine: ip route ==========
+default via 10.205.107.57 dev wlo1 proto dhcp metric 600 
+10.77.10.0/24 dev br-cc760a70546c proto kernel scope link src 10.77.10.1 
+10.77.20.0/24 dev br-f6195659639a proto kernel scope link src 10.77.20.1 
+10.77.30.0/24 dev br-75bb56e27aae proto kernel scope link src 10.77.30.1 
+10.205.107.0/24 dev wlo1 proto kernel scope link src 10.205.107.42 metric 600 
+169.254.0.0/16 dev wlo1 scope link metric 1000 
+172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown 

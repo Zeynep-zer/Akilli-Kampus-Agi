@@ -1,0 +1,19 @@
+
+========== Tarih ==========
+2026-12-11T17:44:10+03:00
+
+========== İşletim sistemi ==========
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+VERSION_ID="22.04"
+Linux azra-EXCALIBUR-G870 6.8.0-149-generic #149~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Oct 28 20:58:45 UTC  x86_64 x86_64 x86_64 GNU/Linux
+
+========== Docker ==========
+Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+Server: 29.10.2  Storage: overlay2  Cgroup: 2
+
+========== Ağ araçları (ana makine) ==========
+tcpdump version 4.99.1
+TShark (Wireshark) 3.6.2 (Git v3.6.2 packaged as 3.6.2-2)
+DiG 9.18.39-0ubuntu0.22.04.8-Ubuntu
+tc utility, iproute2-5.15.0, libbpf 0.5.0

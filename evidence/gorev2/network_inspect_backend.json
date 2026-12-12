@@ -1,0 +1,82 @@
+[
+    {
+        "Name": "akilli-kampus_backend",
+        "Id": "75bb56e27aae9f390ab70d5f2dbdd27c77ccc784230836c7a28fd59c7cb5bba1",
+        "Created": "2026-12-11T17:21:02.58167559+03:00",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "10.77.30.0/24",
+                    "Gateway": "10.77.30.1"
+                }
+            ]
+        },
+        "Internal": true,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+            "com.docker.compose.config-hash": "73f7988ee48d23adf125bed096c366aa62664c7bc86d82cb266e6a9bc08215fb",
+            "com.docker.compose.network": "backend",
+            "com.docker.compose.project": "akilli-kampus",
+            "com.docker.compose.version": "5.8.1"
+        },
+        "Containers": {
+            "145f92e86fb71ba80f75285fc3ecfc0803efe110c0bc64346de3afa9568e5134": {
+                "Name": "akilli-kampus-app1-1",
+                "EndpointID": "a54bad009866b40e81c8fcaef110d9af6b00b71d4868c388ff9a59ccc03fff98",
+                "MacAddress": "ea:04:99:b2:95:04",
+                "IPv4Address": "10.77.30.21/24",
+                "IPv6Address": ""
+            },
+            "310539da7e42d210956e7b75a8392d85c2c12ee72552aac398c599a7961a8a31": {
+                "Name": "akilli-kampus-broker-1",
+                "EndpointID": "9de637366e2e98a086b9f33dc9737592181950e36bb41f51418c7be0ee77f55d",
+                "MacAddress": "ea:0f:32:a6:6a:a9",
+                "IPv4Address": "10.77.30.11/24",
+                "IPv6Address": ""
+            },
+            "549ebcde74c4956eded753ce3d3bdfe51932acd206eb2ef2118b32edbe9511f6": {
+                "Name": "akilli-kampus-app2-1",
+                "EndpointID": "0a5136ec53d6764c5a55eba7e3ce07671fca83879bb49634ed9a1f80e14ed209",
+                "MacAddress": "de:f6:6c:8a:d9:3e",
+                "IPv4Address": "10.77.30.22/24",
+                "IPv6Address": ""
+            },
+            "55f52b4e199732eff233e8b9bc992a0963f3471e172d41ea245b55d8a33e2e31": {
+                "Name": "akilli-kampus-collector-1",
+                "EndpointID": "1be2491ebeb2edfa7a61d1f0ee8093c09acc5940496e9f979dad59741de191c0",
+                "MacAddress": "22:3f:32:55:2f:1c",
+                "IPv4Address": "10.77.30.31/24",
+                "IPv6Address": ""
+            },
+            "74caa91eeb03b06771ef85f619b78cd4d2f1e32019609ee766fc747b3c4ac29b": {
+                "Name": "akilli-kampus-proxy-1",
+                "EndpointID": "6e56d8879f1be0ae4d9178a0c39e94a81309417cb440c8585e992c4e56e8ec88",
+                "MacAddress": "0e:a4:7e:45:60:6f",
+                "IPv4Address": "10.77.30.10/24",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "10.77.30.0/24": {
+                        "IPsInUse": 8,
+                        "DynamicIPsAvailable": 248
+                    }
+                }
+            }
+        }
+    }
+]
