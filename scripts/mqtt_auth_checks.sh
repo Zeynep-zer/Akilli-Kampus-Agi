@@ -19,8 +19,9 @@ mosquitto_pub -h "$HOST" -p "$PORT" --cafile "$CA_CERT" \
   -t "campus/g03/sensor1/temperature" -m '{"test":"wrong_pass"}' 2>&1 | tee -a "$OUT_LOG"
 
 log "=== 2. SENSOR1 -> SENSOR2 KONUSUNA YAZMA (ACL) TESTI ==="
+# parolayı ortam değişkeni olarak verdik doğrudan sabit olarak yazmak yerine. (güvenlik için)
 mosquitto_pub -h "$HOST" -p "$PORT" --cafile "$CA_CERT" \
-  -u "sensor1" -P "${SENSOR1_PASS:-}" \  # parolayı ortam değişkeni olarak verdik doğrudan sabit olarak yazmak yerine. (güvenlik için)
+  -u "sensor1" -P "${SENSOR1_PASS:-}" \
   -t "campus/g03/sensor2/temperature" -m '{"test":"cross_topic"}' 2>&1 | tee -a "$OUT_LOG"
 
 log "=== 3. COLLECTOR YETKISIZ YAYIN (ACL) TESTI ==="
