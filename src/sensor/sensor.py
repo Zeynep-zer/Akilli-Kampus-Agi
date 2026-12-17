@@ -13,6 +13,7 @@ qos = int(os.environ.get("MQTT_QOS", "0"))
 ca_cert = os.environ.get("MQTT_CA_CERT")
 max_messages = int(os.environ.get("MAX_MESSAGES", "0"))  # 0 = sınırsız
 parola = os.environ.get(f"{sensor_id.upper()}_PASS")
+run_id = os.environ.get("RUN_ID", "manual")
 
 if not parola:
     raise SystemExit(f"{sensor_id.upper()}_PASS ortam değişkeni bulunamadı.")
@@ -45,6 +46,7 @@ info = None
 try:
     while True:
         sensor_veri = {
+            "run_id": run_id,
             "sensor_id": sensor_id,
             "seq": next(sayac),
             "sent_at": datetime.now(tz=timezone.utc).isoformat(),
