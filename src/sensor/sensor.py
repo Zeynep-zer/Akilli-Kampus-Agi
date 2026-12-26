@@ -45,12 +45,18 @@ info = None
 
 try:
     while True:
+        
+        if sensor_id == "sensor1":
+            deger = round(random.uniform(20, 23), 2)
+        else:
+            deger = round(random.uniform(15, 27), 2)
+            
         sensor_veri = {
             "run_id": run_id,
             "sensor_id": sensor_id,
             "seq": next(sayac),
             "sent_at": datetime.now(tz=timezone.utc).isoformat(),
-            "value": round(random.uniform(20, 26), 2),
+            "value": deger,
         }
 
         json_string = json.dumps(sensor_veri)
