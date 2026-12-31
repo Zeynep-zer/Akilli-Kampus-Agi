@@ -1,0 +1,152 @@
+
+========== Test zamanı ==========
+2026-12-12T21:05:42+03:00
+
+========== Servisler ==========
+SERVICE   STATUS
+app1      Up 50 minutes
+app2      Up 50 minutes
+client1   Up 50 minutes
+proxy     Up 50 minutes
+
+========== Caddy sürümü ==========
+$ docker compose exec -T proxy caddy version
+v2.8.4 h1:q3pe0wpBj1OcHFZ3n/1nl4V4bxBrYoSoab7rL9BMYNk=
+[çıkış kodu: 0]
+
+========== Kullanılan Caddyfile (config/caddy/Caddyfile) ==========
+# Akıllı Kampüs - Caddy (proxy)  — Kişi 2
+# Dış bağlantı: HTTPS (Caddy'nin yerel CA'sı, "tls internal").
+# İç bağlantı: proxy -> app1/app2 düz HTTP (backend ağı; şifreli DEĞİL).
+
+{
+	# Yerel CA kullan; ana makinenin güven deposuna kurmaya çalışma.
+	local_certs
+	skip_install_trust
+}
+
+portal.g03.test {
+	tls internal
+
+	reverse_proxy app1:8080 app2:8080 {
+		# --- Yük dağıtım politikası ---
+		# Sağlıklı arka uçlar arasında sırayla: app1, app2, app1, ...
+		lb_policy round_robin
+
+		# --- Aktif sağlık kontrolü ---
+		# Caddy her 2 sn'de bir her arka uca GET /health gönderir.
+		# 1 sn içinde 200 gelmezse o arka uç "sağlıksız" sayılır ve
+		# sağlık kontrolü tekrar başarılı olana kadar ona istek gönderilmez.
+		health_uri /health
+		health_interval 2s
+		health_timeout 1s
+		health_status 200
+
+		# Başarısız isteği diğer sunucuda YENİDEN DENEME YOK (lb_try_duration verilmedi, varsayılan 0).
+		# Böylece kesinti sırasında, sağlık kontrolü app1'i işaretleyene kadar
+		# app1'e düşen istekler başarısız olur ve bu ölçülebilir.
+		# Mekanizma "ikinci sunucuya yönlendirme" değil: sağlık kontrolü + yük dağıtımı.
+	}
+
+	log {
+		output stdout
+	}
+}
+
+========== İstemciye verilen dosyalar (yalnız root.crt olmalı, özel anahtar YOK) ==========
+$ docker compose exec -T client1 ls -la /certs
+total 12
+drwxrwxr-x    2 1000     1000          4096 Dec 12 17:15 .
+drwxr-xr-x    1 root     root          4096 Dec 12 17:15 ..
+-rw-------    1 1000     1000           627 Dec 12 17:15 root.crt
+[çıkış kodu: 0]
+
+========== Yerel CA kök sertifikası (ana makinedeki kopya) ==========
+$ openssl x509 -in config/caddy/certs/root.crt -noout -subject -issuer -dates -fingerprint -sha256
+subject=CN = Caddy Local Authority - 2026 ECC Root
+issuer=CN = Caddy Local Authority - 2026 ECC Root
+notBefore=Dec 12 17:15:00 2026 GMT
+notAfter=Oct 20 17:15:00 2036 GMT
+SHA256 Fingerprint=58:2E:E7:8D:87:61:2B:03:1B:DA:29:9E:EA:82:BA:44:15:0D:8B:EE:FC:84:FA:34:B8:AB:99:06:9C:16:3A:A5
+[çıkış kodu: 0]
+
+========== NEGATİF TEST: CA sertifikası vermeden HTTPS (Caddy'nin yerel CA'sı tanınmaz) (beklenen: bağlantı BAŞARISIZ) ==========
+$ docker compose exec -T client1 curl -sS --http1.1 -o /dev/null https://portal.g03.test/
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+
+[çıkış kodu: 60]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== NEGATİF TEST: Sertifikadaki ad yerine proxy IP'si ile HTTPS (ad doğrulaması) (beklenen: bağlantı BAŞARISIZ) ==========
+$ docker compose exec -T client1 curl -sS --http1.1 --cacert /certs/root.crt -o /dev/null https://10.77.10.10/
+curl: (35) TLS connect error: error:0A000438:SSL routines::tlsv1 alert internal error
+
+[çıkış kodu: 35]
+SONUÇ: ✔ GEÇTİ - erişim engellendi
+
+========== POZİTİF TEST: Yalnız CA sertifikasıyla HTTPS (-k KULLANILMADI) (beklenen: BAŞARILI) ==========
+$ docker compose exec -T client1 curl -sS --http1.1 --cacert /certs/root.crt -o /dev/null -w HTTP %{http_code}  sürüm HTTP/%{http_version}  sertifika_doğrulama=%{ssl_verify_result} (0 = geçerli)\n https://portal.g03.test/
+HTTP 200  sürüm HTTP/1.1  sertifika_doğrulama=0 (0 = geçerli)
+[çıkış kodu: 0]
+SONUÇ: ✔ GEÇTİ
+
+========== POZİTİF TEST: /health proxy üzerinden (beklenen: BAŞARILI) ==========
+$ docker compose exec -T client1 curl -sS --http1.1 --cacert /certs/root.crt -w \nHTTP %{http_code}\n https://portal.g03.test/health
+{"status": "ok", "instance": "app1"}
+HTTP 200
+[çıkış kodu: 0]
+SONUÇ: ✔ GEÇTİ
+
+========== Sunucu sertifikası ve TLS bağlantısı (client1'den, Python ssl, doğrulama açık) ==========
+$ docker compose exec -T client1 python -c 
+import socket, ssl
+ctx = ssl.create_default_context(cafile="/certs/root.crt")
+with socket.create_connection(("portal.g03.test", 443), timeout=5) as s:
+    with ctx.wrap_socket(s, server_hostname="portal.g03.test") as t:
+        c = t.getpeercert()
+        print("TLS sürümü  :", t.version())
+        print("Şifre takımı:", t.cipher()[0])
+        print("Konu        :", c.get("subject"))
+        print("Yayıncı     :", c.get("issuer"))
+        print("Alt adlar   :", c.get("subjectAltName"))
+        print("Geçerlilik  :", c["notBefore"], "->", c["notAfter"])
+
+TLS sürümü  : TLSv1.3
+Şifre takımı: TLS_AES_128_GCM_SHA256
+Konu        : ()
+Yayıncı     : ((('commonName', 'Caddy Local Authority - ECC Intermediate'),),)
+Alt adlar   : (('DNS', 'portal.g03.test'),)
+Geçerlilik  : Dec 12 17:15:00 2026 GMT -> Dec 13 05:15:00 2026 GMT
+[çıkış kodu: 0]
+
+========== Yük dağıtımı: 10 ardışık istek (round_robin, her istek yeni bağlantı) ==========
+{"instance": "app2", "hostname": "33fc71ec1095", "time": "2026-12-12T18:05:43.839576+00:00"}
+{"instance": "app1", "hostname": "975b6177c1aa", "time": "2026-12-12T18:05:43.995577+00:00"}
+{"instance": "app2", "hostname": "33fc71ec1095", "time": "2026-12-12T18:05:44.131380+00:00"}
+{"instance": "app1", "hostname": "975b6177c1aa", "time": "2026-12-12T18:05:44.279694+00:00"}
+{"instance": "app2", "hostname": "33fc71ec1095", "time": "2026-12-12T18:05:44.452901+00:00"}
+{"instance": "app1", "hostname": "975b6177c1aa", "time": "2026-12-12T18:05:44.636047+00:00"}
+{"instance": "app2", "hostname": "33fc71ec1095", "time": "2026-12-12T18:05:44.799004+00:00"}
+{"instance": "app1", "hostname": "975b6177c1aa", "time": "2026-12-12T18:05:44.960484+00:00"}
+{"instance": "app2", "hostname": "33fc71ec1095", "time": "2026-12-12T18:05:45.157244+00:00"}
+{"instance": "app1", "hostname": "975b6177c1aa", "time": "2026-12-12T18:05:45.328116+00:00"}
+app1: 5 istek   app2: 5 istek
+SONUÇ: ✔ GEÇTİ - iki örnek de yanıt verdi, kimlikleri farklı
+
+========== Aktif sağlık kontrolü: proxy logu (son 1 dakika, 'host is up' = /health başarılı) ==========
+proxy-1  | {"level":"info","ts":1797098738.9278944,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app1:8080"}
+proxy-1  | {"level":"info","ts":1797098738.927994,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app2:8080"}
+proxy-1  | {"level":"info","ts":1797098740.9275048,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app2:8080"}
+proxy-1  | {"level":"info","ts":1797098740.9276674,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app1:8080"}
+proxy-1  | {"level":"info","ts":1797098742.9273186,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app1:8080"}
+proxy-1  | {"level":"info","ts":1797098742.9273794,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app2:8080"}
+proxy-1  | {"level":"info","ts":1797098744.9282088,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app2:8080"}
+proxy-1  | {"level":"info","ts":1797098744.9283147,"logger":"http.handlers.reverse_proxy.health_checker.active","msg":"host is up","host":"app1:8080"}
+
+========== Not ==========
+Dış bağlantı (client -> proxy) TLS ile korunur. proxy -> app1/app2 arası backend ağında düz HTTP'dir (şifresiz).
