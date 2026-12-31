@@ -3,17 +3,17 @@
 SONUÇ: compose.yaml GEÇERLİ
 
 ========== Tanımlı servisler ==========
-app1
 app2
-client1
-client2
 broker
+client1
 collector
-sensor1
+app1
 proxy
+sensor1
 sensor2
+client2
 
 ========== Tanımlı ağlar ==========
+backend
 users
 devices
-backend
