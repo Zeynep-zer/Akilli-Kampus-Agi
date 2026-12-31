@@ -1,0 +1,19 @@
+
+========== docker compose config --quiet ==========
+SONUÇ: compose.yaml GEÇERLİ
+
+========== Tanımlı servisler ==========
+app2
+broker
+client1
+collector
+app1
+proxy
+sensor1
+sensor2
+client2
+
+========== Tanımlı ağlar ==========
+backend
+users
+devices

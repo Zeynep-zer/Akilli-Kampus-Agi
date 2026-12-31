@@ -1,0 +1,4 @@
+Tarih: 2027-01-01T02:02:46+03:00
+/proc/sys/net/ipv4/ip_forward (0 = konteyner IP paketi iletmez)
+proxy: 0
+broker: 0

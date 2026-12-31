@@ -1,0 +1,73 @@
+
+========== proxy (PID 17683) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if40        UP             10.77.10.10/24 
+eth1@if41        UP             10.77.30.10/24 
+--- ip route ---
+default via 10.77.10.1 dev eth0 
+10.77.10.0/24 dev eth0 proto kernel scope link src 10.77.10.10 
+10.77.30.0/24 dev eth1 proto kernel scope link src 10.77.30.10 
+
+========== app1 (PID 17186) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if31        UP             10.77.30.21/24 
+--- ip route ---
+10.77.30.0/24 dev eth0 proto kernel scope link src 10.77.30.21 
+
+========== app2 (PID 17452) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if36        UP             10.77.30.22/24 
+--- ip route ---
+10.77.30.0/24 dev eth0 proto kernel scope link src 10.77.30.22 
+
+========== broker (PID 17273) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if32        UP             10.77.30.11/24 
+eth1@if33        UP             10.77.20.10/24 
+--- ip route ---
+default via 10.77.20.1 dev eth1 
+10.77.20.0/24 dev eth1 proto kernel scope link src 10.77.20.10 
+10.77.30.0/24 dev eth0 proto kernel scope link src 10.77.30.11 
+
+========== sensor1 (PID 17569) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if38        UP             10.77.20.21/24 
+--- ip route ---
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 proto kernel scope link src 10.77.20.21 
+
+========== sensor2 (PID 17333) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if34        UP             10.77.20.22/24 
+--- ip route ---
+default via 10.77.20.1 dev eth0 
+10.77.20.0/24 dev eth0 proto kernel scope link src 10.77.20.22 
+
+========== collector (PID 17625) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if39        UP             10.77.30.31/24 
+--- ip route ---
+10.77.30.0/24 dev eth0 proto kernel scope link src 10.77.30.31 
+
+========== client1 (PID 17391) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if35        UP             10.77.10.21/24 
+--- ip route ---
+default via 10.77.10.1 dev eth0 
+10.77.10.0/24 dev eth0 proto kernel scope link src 10.77.10.21 
+
+========== client2 (PID 17508) ==========
+--- ip -br addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if37        UP             10.77.10.22/24 
+--- ip route ---
+default via 10.77.10.1 dev eth0 
+10.77.10.0/24 dev eth0 proto kernel scope link src 10.77.10.22 

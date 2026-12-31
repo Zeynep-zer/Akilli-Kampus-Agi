@@ -1,0 +1,36 @@
+{
+  "deney_id": "kesinti_20261212_221947_t2",
+  "tekrar": 2,
+  "toplam_istek": 90,
+  "basarili": 89,
+  "basarisiz": 1,
+  "basarisiz_istek_zamanlari_s": [
+    31.0
+  ],
+  "kesinti_araliginda_yanit_veren_ornekler": [
+    "app2"
+  ],
+  "toparlanma_suresi_s": 1.977,
+  "proxy_gordugu_istek": 90,
+  "onceki_istemci_temizlendi": false,
+  "olaylar": [
+    {
+      "olay": "app1_durdur",
+      "planlanan_s": 30,
+      "komut_s": 30.03,
+      "tamamlandi_s": 30.278,
+      "zaman_utc": "2026-12-12T19:20:17.812+00:00",
+      "komut": "stop app1",
+      "donus_kodu": 0
+    },
+    {
+      "olay": "app1_baslat",
+      "planlanan_s": 60,
+      "komut_s": 60.03,
+      "tamamlandi_s": 60.256,
+      "zaman_utc": "2026-12-12T19:20:47.790+00:00",
+      "komut": "start app1",
+      "donus_kodu": 0
+    }
+  ]
+}

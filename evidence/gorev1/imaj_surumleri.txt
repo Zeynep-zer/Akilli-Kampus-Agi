@@ -1,0 +1,15 @@
+
+========== compose.yaml içindeki hazır imajlar (sürüm etiketi + digest, latest yok) ==========
+image: caddy:2.8.4@sha256:226d1f059b75399fe19182893c7184591c07b97afc8dfcf44eeb80c9a77a530f
+image: eclipse-mosquitto:2.0.20@sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb
+
+========== Derlenen imajların temel imajları (Dockerfile FROM satırları) ==========
+src/client/Dockerfile:FROM python:3.12.7-alpine@sha256:5049c050bdc68575a10bcb1885baa0689b6c15152d8a56a7e399fb49f783bf98
+src/collector/Dockerfile:FROM python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+src/sensor/Dockerfile:FROM python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+src/web/Dockerfile:FROM python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+
+========== Yerel imaj deposundaki digest'ler (doğrulama) ==========
+caddy:2.8.4                  caddy@sha256:226d1f059b75399fe19182893c7184591c07b97afc8dfcf44eeb80c9a77a530f
+eclipse-mosquitto:2.0.20     eclipse-mosquitto@sha256:21421af7b32bf9ce508e9090c8eb13bb81f410ca778dc205506180a6f862d0eb
+Not: python temel imajları BuildKit önbelleğinde tutulur; digest'leri derleme çıktısında görünür.
