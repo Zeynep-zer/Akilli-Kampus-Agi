@@ -1,12 +1,12 @@
 
 ========== Test zamanı ==========
-2026-12-11T17:39:08+03:00
+2027-01-01T02:02:52+03:00
 
 ========== Hedefler ayakta mı? ==========
 SERVICE   STATUS
-app1      Up 18 minutes
-app2      Up 18 minutes
-broker    Up 18 minutes
+app1      Up 10 minutes
+app2      Up 10 minutes
+broker    Up 26 seconds
 app1=10.77.30.21  app2=10.77.30.22  port=8080  broker(devices)=10.77.20.10  broker(backend)=10.77.30.11
 
 ========== POZİTİF TEST: proxy -> app1 doğrudan (backend ağı içinden) (beklenen: BAŞARILI) ==========
@@ -39,7 +39,7 @@ SONUÇ: ✔ GEÇTİ - erişim engellendi
 
 ========== NEGATİF TEST: client1 -> app2 IP:port (beklenen: bağlantı BAŞARISIZ) ==========
 $ docker compose exec -T client1 curl -sS --connect-timeout 3 --max-time 5 http://10.77.30.22:8080/health
-curl: (28) Connection timed out after 3003 milliseconds
+curl: (28) Connection timed out after 3002 milliseconds
 [çıkış kodu: 28]
 SONUÇ: ✔ GEÇTİ - erişim engellendi
 
@@ -81,6 +81,6 @@ SONUÇ: ✔ GEÇTİ - erişim engellendi
 
 ========== Testlerden sonra hedefler hâlâ ayakta mı? ==========
 SERVICE   STATUS
-app1      Up 18 minutes
-app2      Up 18 minutes
-broker    Up 18 minutes
+app1      Up 11 minutes
+app2      Up 11 minutes
+broker    Up 49 seconds

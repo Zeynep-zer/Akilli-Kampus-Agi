@@ -1,6 +1,6 @@
 # Kişi 1 taslağı — Bölüm 2, 3, 4 ve Bölüm 9 için bir örnek
 
-> Görev 1–3 kanıtları 11 Aralık 2026'da alındı; sürüm kanıtı 1 Ocak 2027'de yenilendi.
+> Görev 1–3 kanıtları 11 Aralık 2026'da alındı; sürüm ve yalıtım kanıtları 1 Ocak 2027'de yenilendi.
 > Kanıtlar: `evidence/gorev1/`, `evidence/gorev2/`, `evidence/gorev3/`, `evidence/gorev7/`.
 > Kalan boşluk: HTTP/MQTT ölçüm makinesinin sürümleri (3.3).
 > Kişi 4 bu metni ana rapora (`rapor_taslak.md`) yerleştirir.
@@ -58,7 +58,8 @@ tekrarlanabilir. Ana makinede yalnız `127.0.0.1:8443` dinlenir (`evidence/gorev
 | client → broker | **Yasak** | Ortak ağ yok |
 
 Matrisin kaynağı `config/network/ip-plani.md` dosyasıdır. Testler konteynerlerin içinden yapıldı; 12 testin
-12'si beklenen sonucu verdi (`evidence/gorev2/yalitim_testleri.txt`):
+12'si beklenen sonucu verdi (`evidence/gorev2/yalitim_testleri.txt`). Kanıt 1 Ocak 2027'de, `NET_ADMIN` yetkileri
+(2.5) ve kapatılmış IP yönlendirme (2.4) etkinken alındı:
 
 | Test | Beklenen | Sonuç |
 |---|---|---|
@@ -90,9 +91,10 @@ Docker, farklı köprü ağları arasındaki trafiği ana makinede engeller (`co
 Bağlantının reddedilmeyip zaman aşımına uğraması, paketin sessizce düşürülmesiyle uyumludur. `backend` ağı
 `internal: true` olduğundan app1, app2 ve collector'ın varsayılan rotası da yoktur.
 
-**Proxy ve broker IP yönlendiricisi değildir.** İkisinin de iki arayüzü vardır, ama hiçbir istemci veya sensörün
-rotası onları ağ geçidi olarak göstermez (`evidence/gorev2/ip_addr_route.txt`). İki ağı uygulama katmanında
-bağlarlar: proxy, istemcinin TLS bağlantısını sonlandırıp uygulamaya ayrı bir HTTP bağlantısı açar; broker ise
+**Proxy ve broker IP yönlendiricisi değildir.** İkisinin de iki arayüzü vardır, ama paket iletimi `compose.yaml`
+içinde kapatılmıştır; çalışan konteynerlerde `ip_forward` değeri 0'dır (`evidence/gorev2/ip_forward.txt`). Hiçbir
+istemci veya sensörün rotası da onları ağ geçidi olarak göstermez (`evidence/gorev2/ip_addr_route.txt`). İki ağı
+uygulama katmanında bağlarlar: proxy, istemcinin TLS bağlantısını sonlandırıp uygulamaya ayrı bir HTTP bağlantısı açar; broker ise
 yalnız MQTT mesajlarını dağıtır (`config/network/ip-plani.md`, bölüm 4).
 
 **Ağ yalıtımı ile MQTT ACL'i farklı katmanlardadır.** Ağ yalıtımı, bir konteynerin broker'a ulaşıp
@@ -169,7 +171,7 @@ yalnız etiketle çağrılır (`scripts/setup.sh`, `scripts/up.sh`).
 | tc (iproute2) | 5.15.0 | kayıtta yok | (TODO: ölçüm makinesi) |
 
 Kaynaklar: ilk sütun `evidence/gorev1/surumler.txt`; ikinci sütun `results/raw/kesinti/NOTLAR.md` ve
-`rapor/kisi2_bolum8_https_taslak.md` (8.3). Görev 1–3 kanıtları alındığında çekirdek 6.8.0-149-generic idi
+`rapor/kisi2_bolum8_https_taslak.md` (8.3). Ağ özeti, yönlendirme tabloları ve paket kayıtları alındığında çekirdek 6.8.0-149-generic idi
 (`evidence/gorev1/surumler.txt`, 11 Aralık 2026 sürümü, commit `3fcbba4`); tablo 1 Ocak 2027 değerini gösterir.
 
 ---

@@ -62,8 +62,10 @@ ARP ile öğrenilir. Ağ geçidine (10.77.10.1) gidilmez; hedef doğrudan aynı 
 | 6 | **Client Hello** | SNI = `portal.g03.test`, ALPN = `http/1.1`, desteklenen sürümler TLS 1.3 ve 1.2. Wireshark özet sütununda "TLSv1" yazması, kayıt katmanındaki geriye uyumluluk sürüm alanından (0x0301) kaynaklanır |
 | 7 | TCP ACK | proxy Client Hello'yu onaylar |
 | 8 | **Server Hello** + Change Cipher Spec + şifreli kayıtlar | Seçilen sürüm **TLS 1.3** (supported_versions = 0x0304), şifre takımı **TLS_AES_128_GCM_SHA256**. TLS 1.3'te sunucunun sertifikası, Certificate Verify ve Finished mesajları **şifreli** gönderilir; bu yüzden "Application Data" olarak görünürler |
+| 9 | TCP ACK | client1, 8. paketi onaylar (Ack=1435) |
 | 10 | Change Cipher Spec + Application Data | İstemcinin şifreli **Finished** mesajı → el sıkışma tamamlandı |
 | 11 | Application Data | Şifreli HTTP/1.1 isteği (`GET /`) |
+| 12 | TCP ACK | proxy, 10. ve 11. paketleri onaylar (Ack=683) |
 | 13 | Application Data | Şifreli HTTP yanıtı (200, app1/app2 kimliği) |
 | 14–15 | Application Data | Şifreli kapanış / oturum mesajları |
 | 16–17 | FIN, ACK / RST, ACK | Bağlantının kapatılması |

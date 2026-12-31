@@ -62,8 +62,10 @@ Ana makine yöneticisinin erişimi bu istemci politikalarının kapsamı dışı
 2. Docker, ana makinede farklı Compose ağlarının köprüleri arasındaki trafiği güvenlik duvarı kurallarıyla
    engeller; ayrıca `backend` ağı `internal` olduğu için dışarıdan bu ağa yönlendirme yapılmaz.
    Paket düşürülür ve bağlantı zaman aşımına uğrar.
-3. Hem proxy hem broker iki ağa bağlıdır ama **IP yönlendiricisi değildir**: paketleri bir ağdan
-   diğerine iletmezler. Proxy yalnız HTTPS isteğini sonlandırıp yeni bir HTTP isteği açar,
+3. Hem proxy hem broker iki ağa bağlıdır ama **IP yönlendiricisi değildir**. `compose.yaml` içinde ikisi için
+   de `net.ipv4.ip_forward: "0"` ayarlıdır; çekirdekleri paketleri bir ağdan diğerine iletmez
+   (`evidence/gorev2/ip_forward.txt`). Hiçbir istemci veya sensörün rotası da onları ağ geçidi olarak
+   göstermez (`evidence/gorev2/ip_addr_route.txt`). Proxy yalnız HTTPS isteğini sonlandırıp yeni bir HTTP isteği açar,
    broker yalnız MQTT mesajlarını dağıtır. Bu yüzden client'tan app'e "proxy üzerinden" doğrudan
    IP erişimi de yoktur.
 4. Kanıt (`evidence/gorev2/ip_addr_route.txt`): app1, app2 ve collector'ın yönlendirme tablosunda **yalnız**
