@@ -43,7 +43,7 @@ diğer rotalarıyla çakışmaz (`evidence/gorev2/ana_makine_rotalari.txt`).
 | client2 | 10.77.10.22 | – | – | yok |
 
 Adresler `compose.yaml` içinde sabitlenmiştir; böylece testler ve paket kayıtları her kurulumda aynı adreslerle
-tekrarlanabilir. Ana makinede yalnız `127.0.0.1:8443` dinlenir (`evidence/gorev2/acik_portlar.txt`).
+tekrarlanabilir. Docker'ın ana makineye açtığı tek port `127.0.0.1:8443`'tür (`evidence/gorev2/acik_portlar.txt`).
 
 ### 2.3 Erişim matrisi ve test sonuçları
 
@@ -63,7 +63,7 @@ Matrisin kaynağı `config/network/ip-plani.md` dosyasıdır. Testler konteynerl
 
 | Test | Beklenen | Sonuç |
 |---|---|---|
-| proxy → app1 ve app2 `/health` (2 test) | Başarılı | ✔ `{"status": "ok"}` |
+| proxy → app1 ve app2 `/health` (2 test) | Başarılı | ✔ `{"status": "ok", "instance": "app1"}` ve `{"status": "ok", "instance": "app2"}` |
 | client1 → proxy HTTPS | Başarılı | ✔ HTTP 200, sertifika doğrulandı |
 | sensor1 → broker:8883 | Başarılı | ✔ TCP bağlantısı kuruldu |
 | client1 → app1, client1 → app2, client2 → app1 (IP ile, 3 test) | Engelli | ✔ `curl: (28)`, 3 sn'de zaman aşımı |
