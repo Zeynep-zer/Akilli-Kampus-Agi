@@ -15,6 +15,20 @@ if [[ ! -f .env || ! -f config/mosquitto/passwd || ! -f config/mosquitto/certs/s
   bash scripts/setup.sh
 fi
 
+# UID/GID .env'ye de yazılır: up.sh dışında çalıştırılan "docker compose" komutları
+# aynı değerleri görsün, broker/collector yanlış kullanıcıyla yeniden oluşturulmasın.
+env_yaz() {
+  if grep -q "^$1=" .env; then
+    sed -i "s/^$1=.*/$1=$2/" .env
+  else
+    # Dosya satır sonu ile bitmiyorsa önce onu ekle (son satıra yapışmasın)
+    if [[ -n "$(tail -c1 .env)" ]]; then echo >> .env; fi
+    echo "$1=$2" >> .env
+  fi
+}
+env_yaz HOST_UID "$HOST_UID"
+env_yaz HOST_GID "$HOST_GID"
+
 # passwd dosyası setup.sh içinde konteynerde (root olarak) üretilir;
 # broker ana makine kullanıcısıyla çalıştığı için sahipliği düzeltilir.
 docker run --rm -v "$PWD/config/mosquitto:/m" eclipse-mosquitto:2.0.20 \

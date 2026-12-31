@@ -1,0 +1,17 @@
+# Hafta 4 ölçümleri için ek Compose dosyası (Kişi 1)
+#
+# Ne işe yarar: sensor1 ve sensor2 konteynerlerini boşta bekletir (sensör programı
+# kendiliğinden başlamaz). netem kuralı çalışan konteynerin ağ ad alanında durur;
+# konteyner yeniden oluşturulursa silinir. Bu yüzden koşu ayarları "up -d" ile değil,
+# aynı konteynerin içinde "exec -e" ile verilir.
+#
+# Başlatma : COMPOSE_FILE=compose.yaml:compose.deney.yaml ./scripts/up.sh
+# Koşu     : docker compose exec -e RUN_ID=deneme1 -e MQTT_QOS=1 -e MAX_MESSAGES=60 sensor1 python sensor.py
+# Normale dönüş: ./scripts/up.sh   (sensörler yeniden oluşturulur, netem kuralı silinir)
+
+services:
+  sensor1:
+    command: ["sleep", "infinity"]
+
+  sensor2:
+    command: ["sleep", "infinity"]

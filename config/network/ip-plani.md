@@ -87,3 +87,17 @@ Ana makine yöneticisinin erişimi bu istemci politikalarının kapsamı dışı
     Başka ağdaki servisleri çözmez: client1 `app1` adını çözemez (Docker adı tanımadığı için sorguyu ana makinenin
     çözümleyicisine iletir, o da `SERVFAIL` döner), sensor1 `portal.g03.test` adını çözemez.
   - Kanıt: `evidence/gorev3/dns_testi.txt`, `evidence/gorev3/pcap_aciklama.md`.
+
+## 6. Ağ yönetim yetkisi (NET_ADMIN)
+
+`NET_ADMIN` yalnız üç serviste vardır: **client1**, **sensor1**, **sensor2**.
+
+- **Neden gerekli:** Ölçümlerde gecikme ve paket kaybı `tc netem` ile konteynerin çıkış arayüzüne
+  (`eth0`) eklenir. Docker'ın varsayılan yetkileri `tc` ile kural eklemeye izin vermez.
+- **Neden yalnız onlarda:** HTTP deneyinin trafiğini client1, MQTT deneyininkini sensor1 ve sensor2 üretir;
+  kural yalnız bu kaynaklara uygulanır. proxy, app1, app2, broker, collector ve client2'nin buna ihtiyacı
+  yoktur; en az yetki ilkesi gereği verilmez.
+- **Kapsamı:** Yetki konteynerin kendi ağ ad alanıyla sınırlıdır; ana makinenin ve diğer konteynerlerin
+  arayüzlerini değiştiremez. `privileged` veya `network_mode: host` kullanılmaz.
+- Kural konteynerle birlikte silinir. Ölçüm sırasında sensörlerin yeniden oluşturulmaması için
+  `compose.deney.yaml` kullanılır.

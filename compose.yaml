@@ -102,14 +102,20 @@ services:
 
   # Sentetik ölçüm üreten sensörler (Kişi 3). Yalnız devices ağında.
   # Her sensöre YALNIZ kendi parolası ve YALNIZ ca.crt verilir.
+  # NET_ADMIN yalnız konteynerin kendi ağ ad alanında geçerlidir.
+  # Deneyde sensörler boşta bekletilir: compose.deney.yaml
   sensor1:
     build: ./src/sensor
+    init: true
+    cap_add: [NET_ADMIN]        # tc netem için (Hafta 4 ölçümleri)
     environment:
       SENSOR_ID: sensor1
       SENSOR1_PASS: ${SENSOR1_PASS:-}
       MQTT_HOST: broker
       MQTT_PORT: "8883"
-      MQTT_QOS: "0"
+      MQTT_QOS: ${MQTT_QOS:-0}
+      RUN_ID: ${RUN_ID:-manual}
+      MAX_MESSAGES: ${MAX_MESSAGES:-0}   # 0 = sınırsız
       MQTT_CA_CERT: /certs/ca.crt
     volumes:
       - ./config/mosquitto/certs/ca.crt:/certs/ca.crt:ro
@@ -122,12 +128,16 @@ services:
 
   sensor2:
     build: ./src/sensor
+    init: true
+    cap_add: [NET_ADMIN]        # tc netem için (Hafta 4 ölçümleri)
     environment:
       SENSOR_ID: sensor2
       SENSOR2_PASS: ${SENSOR2_PASS:-}
       MQTT_HOST: broker
       MQTT_PORT: "8883"
-      MQTT_QOS: "0"
+      MQTT_QOS: ${MQTT_QOS:-0}
+      RUN_ID: ${RUN_ID:-manual}
+      MAX_MESSAGES: ${MAX_MESSAGES:-0}   # 0 = sınırsız
       MQTT_CA_CERT: /certs/ca.crt
     volumes:
       - ./config/mosquitto/certs/ca.crt:/certs/ca.crt:ro
@@ -142,6 +152,7 @@ services:
   # broker'a backend üzerinden bağlanır.
   collector:
     build: ./src/collector
+    init: true
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"   # CSV dosyaları kullanıcıya ait olsun
     environment:
       COLLECTOR_PASS: ${COLLECTOR_PASS:-}
@@ -149,7 +160,11 @@ services:
       MQTT_PORT: "8883"
       MQTT_QOS: "1"
       MQTT_CA_CERT: /certs/ca.crt
-      COLLECTOR_OUT: /data/mqtt/collector.csv
+      # Koşu bilgileri CSV'ye yazılır; çıktı yolu /data/mqtt altında olmalı.
+      RUN_ID: ${RUN_ID:-manual}
+      REPEAT: ${REPEAT:-}
+      PROFILE: ${PROFILE:-}
+      COLLECTOR_OUT: ${COLLECTOR_OUT:-/data/mqtt/collector.csv}
     volumes:
       - ./config/mosquitto/certs/ca.crt:/certs/ca.crt:ro
       - ./results/raw/mqtt:/data/mqtt
@@ -165,9 +180,11 @@ services:
   client1:
     build: ./src/client
     init: true
+    cap_add: [NET_ADMIN]        # tc netem için (Hafta 4 ölçümleri)
     volumes:
       - ./config/caddy/certs:/certs:ro
       - ./scripts:/opt/scripts:ro
+      - ./results:/results      # ölçüm çıktıları ana makinede kalır
     networks:
       users:
         ipv4_address: 10.77.10.21
