@@ -65,4 +65,8 @@ except Exception as e:
 
 echo; echo "Kaydedildi: $OUT/yalitim_testleri.txt"
 grep -c "✔ GEÇTİ" "$OUT/yalitim_testleri.txt" | xargs echo "Geçen test sayısı:"
-grep -c "✘ HATA" "$OUT/yalitim_testleri.txt" | xargs echo "Hatalı test sayısı:"
+HATALI=$(grep -c "✘ HATA" "$OUT/yalitim_testleri.txt")
+echo "Hatalı test sayısı: $HATALI"
+
+# Çıkış kodu: hatalı test yoksa 0, varsa 1
+[[ "$HATALI" == "0" ]]
