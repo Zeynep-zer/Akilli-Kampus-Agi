@@ -106,6 +106,7 @@ if ca_cert:
 
 client.on_connect = on_connect
 client.on_message = on_message
+client.on_subscribe = on_subscribe
 
 client.connect(host, port,clean_start=True)
 
